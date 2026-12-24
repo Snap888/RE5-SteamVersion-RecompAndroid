@@ -304,6 +304,8 @@
  "IP deste aparelho": "IP de este dispositivo",
  "IPs no formato 192.168.0.10, separados por vírgula": "IPs con el formato 192.168.0.10, separadas por comas",
  "Idioma do app": "Idioma de la app",
+ "Idioma do app e do jogo": "Idioma de la aplicación y del juego",
+ "Idioma do jogo": "Idioma del juego",
  "Idioma do sistema": "Idioma del sistema",
  "Iluminação": "Iluminación",
  "Imediato": "Inmediato",
@@ -466,6 +468,7 @@
  "O driver de GPU escolhido não está mais instalado ou ficou inválido; o jogo usa o driver do sistema.": "El driver de GPU elegido ya no está instalado o dejó de ser válido; el juego usa el driver del sistema.",
  "O executável da pasta do jogo não é o mesmo a partir do qual o pacote foi gerado.": "El ejecutable de la carpeta del juego no es el mismo a partir del cual se generó el paquete.",
  "O gerador parou (código ": "El generador se detuvo (código ",
+ "O idioma escolhido é aplicado ao iniciar o jogo. Os arquivos de tradução em russo precisam estar instalados.": "El idioma seleccionado se aplica al iniciar el juego. Deben estar instalados los archivos de traducción al ruso.",
  "O jogo decompilado (libre5.so) está faltando ou incompleto. Extraia o pacote de novo.": "El juego decompilado (libre5.so) falta o está incompleto. Extrae el paquete de nuevo.",
  "O jogo decompilado foi gerado para outra versão do app (ABI ": "El juego decompilado se generó para otra versión de la app (ABI ",
  "O jogo decompilado só funciona com o executável de que foi decompilado. Decompile de novo.": "El juego decompilado solo funciona con el ejecutable del que se decompiló. Decompila de nuevo.",
@@ -751,8 +754,5 @@
  "⚙ PAINEL": "⚙ PANEL",
  "✋ Usando o toque": "✋ Usando el toque",
  "✓ SALVAR": "✓ GUARDAR",
- "🎮 Usando o controle · toque na tela para voltar": "🎮 Usando el mando · toca la pantalla para volver",
- "Idioma do app e do jogo": "Idioma de la aplicación y del juego",
- "Idioma do jogo": "Idioma del juego",
- "O idioma escolhido é aplicado ao iniciar o jogo. Os arquivos de tradução em russo precisam estar instalados.": "El idioma seleccionado se aplica al iniciar el juego. Deben estar instalados los archivos de traducción al ruso."
+ "🎮 Usando o controle · toque na tela para voltar": "🎮 Usando el mando · toca la pantalla para volver"
 }
