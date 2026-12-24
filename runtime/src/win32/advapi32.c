@@ -14,6 +14,7 @@
 #include <string.h>
 
 #include "re5/runtime.h"
+#include "re5/language.h"
 
 #define HKEY_CLASSES_ROOT  0x80000000u
 #define HKEY_CURRENT_USER  0x80000001u
