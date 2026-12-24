@@ -332,6 +332,8 @@
  "IPs no formato 192.168.0.10, separados por vírgula": "IP 格式如 192.168.0.10，用逗号分隔",
  "Idioma": "语言",
  "Idioma do app": "应用语言",
+ "Idioma do app e do jogo": "应用和游戏语言",
+ "Idioma do jogo": "游戏语言",
  "Idioma do sistema": "系统语言",
  "Iluminação": "光照",
  "Imediato": "立即",
@@ -505,6 +507,7 @@
  "O driver de GPU escolhido não está mais instalado ou ficou inválido; o jogo usa o driver do sistema.": "所选的 GPU 驱动已不再安装或已失效；游戏将使用系统驱动。",
  "O executável da pasta do jogo não é o mesmo a partir do qual o pacote foi gerado.": "游戏文件夹中的可执行文件与生成该包时使用的不是同一个。",
  "O gerador parou (código ": "生成器已停止（代码 ",
+ "O idioma escolhido é aplicado ao iniciar o jogo. Os arquivos de tradução em russo precisam estar instalados.": "所选语言将在游戏启动时应用。必须安装俄语翻译文件。",
  "O jogo decompilado (libre5.so) está faltando ou incompleto. Extraia o pacote de novo.": "反编译的游戏（libre5.so）缺失或不完整。请重新解压该包。",
  "O jogo decompilado foi gerado para outra versão do app (ABI ": "反编译的游戏是为其他版本的应用生成的（ABI ",
  "O jogo decompilado só funciona com o executável de que foi decompilado. Decompile de novo.": "反编译的游戏只能配合它所来自的可执行文件使用。请重新反编译。",
@@ -811,8 +814,5 @@
  "⚙ PAINEL": "⚙ 面板",
  "✋ Usando o toque": "✋ 正在使用触摸",
  "✓ SALVAR": "✓ 保存",
- "🎮 Usando o controle · toque na tela para voltar": "🎮 正在使用手柄 · 触摸屏幕切回",
- "Idioma do app e do jogo": "应用和游戏语言",
- "Idioma do jogo": "游戏语言",
- "O idioma escolhido é aplicado ao iniciar o jogo. Os arquivos de tradução em russo precisam estar instalados.": "所选语言将在游戏启动时应用。必须安装俄语翻译文件。"
+ "🎮 Usando o controle · toque na tela para voltar": "🎮 正在使用手柄 · 触摸屏幕切回"
 }
