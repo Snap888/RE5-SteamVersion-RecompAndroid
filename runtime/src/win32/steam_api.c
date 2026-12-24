@@ -556,11 +556,32 @@ static const method k_utils[] = {
 
 static void a_True(CPU *c) { ret_bool(c, 1); }
 
+static const char *selected_game_language(void)
+{
+    const char *value = getenv("RE5_GAME_LANGUAGE");
+    if (value && (!strcmp(value, "russian") || !strcmp(value, "Russian") ||
+                  !strcmp(value, "RU") || !strcmp(value, "ru")))
+        return "russian";
+    return "english";
+}
+
 static void a_GetCurrentGameLanguage(CPU *c)
 {
-    static uint32_t s;
-    if (!s) s = gstr("english");
-    c->eax = s;
+    static uint32_t english, russian;
+    if (!strcmp(selected_game_language(), "russian")) {
+        if (!russian) russian = gstr("russian");
+        c->eax = russian;
+    } else {
+        if (!english) english = gstr("english");
+        c->eax = english;
+    }
+}
+
+static void a_GetAvailableGameLanguages(CPU *c)
+{
+    static uint32_t languages;
+    if (!languages) languages = gstr("english,russian");
+    c->eax = languages;
 }
 
 /* A Gold Edition inclui os dois episódios extras; o jogo confere a posse pelo id. */
@@ -586,7 +607,7 @@ static const method k_apps[] = {
     {2, "BIsCybercafe", t_False, 0},
     {3, "BIsVACBanned", t_False, 0},
     {4, "GetCurrentGameLanguage", a_GetCurrentGameLanguage, 0},
-    {5, "GetAvailableGameLanguages", a_GetCurrentGameLanguage, 0},
+    {5, "GetAvailableGameLanguages", a_GetAvailableGameLanguages, 0},
     {6, "BIsSubscribedApp", a_True, 4},
     {7, "BIsDlcInstalled", a_BIsDlcInstalled, 4},
     {8, "GetEarliestPurchaseUnixTime", t_Zero, 4},
