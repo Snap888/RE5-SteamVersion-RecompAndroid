@@ -6,6 +6,9 @@ export PATH="/c/mingw64/bin:$PATH"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 out="${1:-$root/build/ffmpeg-android}"
 src="$root/third_party/FFmpeg"
+# FFmpeg is a submodule whose shell scripts may arrive without executable bits.
+find "$src" -type f -name '*.sh' -exec chmod +x {} +
+chmod +x "$src/configure"
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
 
