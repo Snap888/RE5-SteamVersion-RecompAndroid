@@ -26,6 +26,7 @@
 #define SDL_MAIN_HANDLED
 #include <SDL2/SDL.h>
 #include "re5/runtime.h"
+#include "re5/language.h"
 
 #define HOST_STACK_BYTES ((size_t)256 << 20)   /* o código gerado aninha uma chamada C por chamada do guest */
 #define GUEST_MAIN_STACK (64u << 20)
@@ -187,6 +188,8 @@ static int re5_main_entry(int argc, char **argv)
         if (e && *e) snprintf(envf, sizeof envf, "%s", e);
         else snprintf(envf, sizeof envf, "%s/re5_env.txt", game_dir);
         load_env_file(envf);
+        fprintf(stderr, "[host] game language: %s (Steam=%s), env=%s\\n",
+                re5_language_windows_name(), re5_language_steam_name(), envf);
     }
 
     SDL_SetMainReady();
