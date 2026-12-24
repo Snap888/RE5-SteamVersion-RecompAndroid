@@ -23,9 +23,7 @@ static int russian_locale(void)
 {
     const char *lang = getenv("RE5_LANGUAGE");
     if (!lang) return 0;
-    if (strlen(lang) == 7 && strncasecmp(lang, "Russian", 7) == 0) return 1;
-    if (strlen(lang) == 6 && strncasecmp(lang, "russia", 6) == 0) return 1;
-    return strlen(lang) == 2 && strncasecmp(lang, "ru", 2) == 0;
+    return strcmp(lang, "Russian") == 0 || strcmp(lang, "russia") == 0 || strcmp(lang, "ru") == 0;
 }
 #define ACP        (russian_locale() ? 1251u : 1252u)
 #define LANG_ENUS  (russian_locale() ? 0x0419u : 0x0409u)
