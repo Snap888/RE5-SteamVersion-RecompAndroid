@@ -686,7 +686,7 @@ public final class SettingsActivity extends Activity {
 
         File envFile = new File(GameStorage.gameDir(this), "re5_env.txt");
         String env = readText(envFile);
-        boolean russian = env.matches("(?s).*\\bRE5_LANGUAGE\\s*=\\s*(?i:Russian|russia|ru)\\b.*");
+        boolean russian = env.matches("(?is).*(?:\\bRE5_LANGUAGE|\\bSSELanguage)\\s*=\\s*(?:Russian|russia|ru)\\b.*");
         action(L.t("Idioma do jogo"),
                 (russian ? L.t("Russo") : L.t("Inglês")) + " — " +
                         L.t("Usa os recursos de texto do idioma selecionado. Requer reiniciar o jogo."),
@@ -705,10 +705,12 @@ public final class SettingsActivity extends Activity {
         String old = readText(envFile);
         StringBuilder next = new StringBuilder();
         for (String line : old.split("\\r?\\n")) {
-            if (!line.trim().toUpperCase(Locale.ROOT).startsWith("RE5_LANGUAGE=") && !line.trim().isEmpty())
+            if (!line.trim().toUpperCase(Locale.ROOT).startsWith("RE5_LANGUAGE=")
+                    && !line.trim().toUpperCase(Locale.ROOT).startsWith("SSELANGUAGE=") && !line.trim().isEmpty())
                 next.append(line.trim()).append('\n');
         }
-        if ("Russian".equals(language)) next.append("RE5_LANGUAGE=Russian\n");
+        next.append("RE5_LANGUAGE=").append(language).append('\n');
+        next.append("SSELanguage=").append(language).append('\n');
         writeEnv(envFile, next.toString());
         Toast.makeText(this, L.t("Idioma do jogo salvo. Feche e abra o jogo para aplicar."), Toast.LENGTH_LONG).show();
     }
