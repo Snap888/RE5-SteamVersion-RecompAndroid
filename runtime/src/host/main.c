@@ -16,6 +16,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if defined(__ANDROID__)
+#include <setjmp.h>
+#include <jni.h>
+#include <SDL2/SDL_system.h>
+#endif
 #include <sys/stat.h>
 #ifdef _WIN32
 #include <direct.h>
@@ -29,6 +34,39 @@
 
 #define HOST_STACK_BYTES ((size_t)256 << 20)   /* o código gerado aninha uma chamada C por chamada do guest */
 #define GUEST_MAIN_STACK (64u << 20)
+
+#if defined(__ANDROID__)
+/* ExitProcess do guest não pode chamar exit() numa thread nativa do SDL:
+ * os destructors do processo disputam os mutexes do ART/HWUI ainda ativos.
+ * Saltamos apenas para o guest_main desta mesma thread e deixamos SDL_main
+ * retornar normalmente; a Activity encerra depois que SDLThread termina. */
+static _Thread_local jmp_buf g_guest_exit_env;
+static _Thread_local int g_guest_exit_armed;
+static _Thread_local uint32_t g_guest_exit_code;
+
+void re5_host_exit_process(uint32_t code)
+{
+    if (!g_guest_exit_armed) {
+        RE5_ERROR("kernel32", "ExitProcess(%u) fora da thread guest principal; encerramento imediato", code);
+        _Exit((int)code);
+    }
+    g_guest_exit_code = code;
+    longjmp(g_guest_exit_env, 1);
+}
+
+static void android_finish_activity(void)
+{
+    JNIEnv *env = SDL_AndroidGetJNIEnv();
+    jobject act = env ? SDL_AndroidGetActivity() : NULL;
+    if (!act) return;
+    jclass cls = (*env)->GetObjectClass(env, act);
+    jmethodID m = (*env)->GetMethodID(env, cls, "onNativeExit", "()V");
+    if (m) (*env)->CallVoidMethod(env, act, m);
+    if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+    (*env)->DeleteLocalRef(env, cls);
+    (*env)->DeleteLocalRef(env, act);
+}
+#endif
 
 typedef struct {
     uint32_t entry;
@@ -53,9 +91,25 @@ static void guest_main(void *p)
     (void)SDL_AndroidGetJNIEnv();
 #endif
     re5_thread_set_host_name("re5-main");
+#if defined(__ANDROID__)
+    if (setjmp(g_guest_exit_env) == 0) {
+        g_guest_exit_armed = 1;
+        re5_guest_lock();
+        a->result = re5_guest_call(t, a->entry, 0, NULL);
+        re5_guest_unlock();
+    } else {
+        /* ExitProcess salta fuori da tutti i thunks annidati: libera anche
+         * eventuali livelli reentranti del lock del guest. */
+        re5_guest_lock_release_all();
+        a->result = g_guest_exit_code;
+    }
+    g_guest_exit_armed = 0;
+#else
     re5_guest_lock();
     a->result = re5_guest_call(t, a->entry, 0, NULL);
     re5_guest_unlock();
+#endif
+    re5_thread_detach();
     a->ok = 1;
 }
 
@@ -232,5 +286,10 @@ int main(int argc, char **argv)
 
 int SDL_main(int argc, char **argv)
 {
-    return re5_main_entry(argc, argv);
+    int result = re5_main_entry(argc, argv);
+#if defined(__ANDROID__)
+    /* Só pede finish depois que o guest_main e sua thread já retornaram. */
+    android_finish_activity();
+#endif
+    return result;
 }
