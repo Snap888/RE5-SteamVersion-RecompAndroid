@@ -87,7 +87,7 @@ jobs:
         run: |
           set -euo pipefail
           URL="${INPUT_URL:-${CONFIG_URL:-https://github.com/Snap888/demons-souls-recomp/releases/download/Re/re5-generated-src.tar.gz}}"
-          EXPECTED_SHA256="${INPUT_SHA256:-${CONFIG_SHA256:-5469a90db9702f8ffbc0c8694a9339c4cf568dbd700429975022f12cda234169}}"
+          EXPECTED_SHA256="${INPUT_SHA256:-${CONFIG_SHA256:-7b289e8be4f5140f404142ed338b477e51481059d18c19f728fb36b3bffa0d09}}"
           if [ -z "$URL" ]; then
             echo "::error::Set workflow_dispatch input generated_src_url or repository variable RE5_GENERATED_SRC_URL."
             exit 1
