@@ -26,7 +26,9 @@ static int russian_locale(void)
     return strcmp(lang, "Russian") == 0 || strcmp(lang, "russia") == 0 || strcmp(lang, "ru") == 0;
 }
 #define ACP        (russian_locale() ? 1251u : 1252u)
-#define LANG_ENUS  (russian_locale() ? 0x0419u : 0x0409u)
+#define LANG_ENUS  0x0409u
+#define LANG_RURU  0x0419u
+static uint32_t guest_langid(void) { return russian_locale() ? LANG_RURU : LANG_ENUS; }
 
 /* 0x80-0x9F do cp1252 (0 = não mapeado). */
 static const uint16_t k_1252_hi[32] = {
@@ -186,8 +188,8 @@ static void k_WideCharToMultiByte(CPU *c)
 
 static void k_GetACP(CPU *c) { c->eax = ACP; }
 static void k_GetOEMCP(CPU *c) { c->eax = OEMCP; }
-static void k_GetUserDefaultLangID(CPU *c) { c->eax = LANG_ENUS; }
-static void k_GetSystemDefaultLangID(CPU *c) { c->eax = LANG_ENUS; }
+static void k_GetUserDefaultLangID(CPU *c) { c->eax = guest_langid(); }
+static void k_GetSystemDefaultLangID(CPU *c) { c->eax = guest_langid(); }
 
 /* CPINFO: MaxCharSize, DefaultChar[2], LeadByte[12]. */
 static void k_GetCPInfo(CPU *c)
@@ -435,7 +437,7 @@ static void k_LocaleNameToLCID(CPU *c)
 {
     uint32_t va = re5_arg(c, 0);
     c->eax = 0;
-    if (!va) { c->eax = LANG_ENUS; return; }   /* LOCALE_NAME_USER_DEFAULT */
+    if (!va) { c->eax = guest_langid(); return; }   /* LOCALE_NAME_USER_DEFAULT */
     char name[86];
     uint32_t n = 0;
     for (uint16_t w; n + 1 < sizeof name && (w = k32_r16(va + 2 * n)) != 0; n++) name[n] = w < 0x80 ? (char)w : '?';
@@ -443,7 +445,7 @@ static void k_LocaleNameToLCID(CPU *c)
     for (size_t i = 0; i < sizeof k_locale_names / sizeof k_locale_names[0]; i++) {
         const char *a = k_locale_names[i].name, *b = name;
         while (*a && (*a | 32) == (*b | 32)) a++, b++;
-        if (!*a && !*b) { c->eax = k_locale_names[i].lcid; return; }
+        if (!*a && !*b) { c->eax = i == 0 ? guest_langid() : k_locale_names[i].lcid; return; }
     }
     RE5_WARN("kernel32", "LocaleNameToLCID(\"%s\"): locale desconhecido", name);
     re5_set_last_error(K32_ERROR_INVALID_PARAMETER);
