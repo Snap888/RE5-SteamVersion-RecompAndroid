@@ -334,6 +334,8 @@
  "IPs no formato 192.168.0.10, separados por vírgula": "IP вида 192.168.0.10 через запятую",
  "Idioma": "Язык",
  "Idioma do app": "Язык приложения",
+ "Idioma do app e do jogo": "Язык приложения и игры",
+ "Idioma do jogo": "Язык игры",
  "Idioma do sistema": "Язык системы",
  "Iluminação": "Освещение",
  "Imediato": "Немедленный",
@@ -507,6 +509,7 @@
  "O driver de GPU escolhido não está mais instalado ou ficou inválido; o jogo usa o driver do sistema.": "Выбранный драйвер GPU больше не установлен или стал недействительным; игра использует системный драйвер.",
  "O executável da pasta do jogo não é o mesmo a partir do qual o pacote foi gerado.": "Исполняемый файл в папке игры — не тот, из которого создан пакет.",
  "O gerador parou (código ": "Генератор остановился (код ",
+ "O idioma escolhido é aplicado ao iniciar o jogo. Os arquivos de tradução em russo precisam estar instalados.": "Выбранный язык применяется при запуске игры. Файлы русского перевода должны быть установлены.",
  "O jogo decompilado (libre5.so) está faltando ou incompleto. Extraia o pacote de novo.": "Декомпилированная игра (libre5.so) отсутствует или неполна. Распакуйте пакет заново.",
  "O jogo decompilado foi gerado para outra versão do app (ABI ": "Декомпилированная игра собрана для другой версии приложения (ABI ",
  "O jogo decompilado só funciona com o executável de que foi decompilado. Decompile de novo.": "Декомпилированная игра работает только с тем исполняемым файлом, из которого она получена. Декомпилируйте заново.",
@@ -814,8 +817,5 @@
  "⚙ PAINEL": "⚙ ПАНЕЛЬ",
  "✋ Usando o toque": "✋ Используется касание",
  "✓ SALVAR": "✓ СОХРАНИТЬ",
- "🎮 Usando o controle · toque na tela para voltar": "🎮 Используется геймпад · коснитесь экрана, чтобы вернуться",
- "Idioma do app e do jogo": "Язык приложения и игры",
- "Idioma do jogo": "Язык игры",
- "O idioma escolhido é aplicado ao iniciar o jogo. Os arquivos de tradução em russo precisam estar instalados.": "Выбранный язык применяется при запуске игры. Файлы русского перевода должны быть установлены."
+ "🎮 Usando o controle · toque na tela para voltar": "🎮 Используется геймпад · коснитесь экрана, чтобы вернуться"
 }
