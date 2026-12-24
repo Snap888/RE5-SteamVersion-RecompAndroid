@@ -84,7 +84,9 @@ export TMPDIR="$out/tmp"
 mkdir -p "$TMPDIR"
 
 cd "$out"
-"$src/configure" --prefix="$out/install" "${opts[@]}"
+# The FFmpeg submodule may arrive with shell scripts lacking executable mode.
+find "$src" -type f -name '*.sh' -exec chmod +x {} +
+sh "$src/configure" --prefix="$out/install" "${opts[@]}"
 
 make_cmd=make
 command -v mingw32-make >/dev/null && make_cmd=mingw32-make

@@ -50,6 +50,32 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
+          lfs: true
+
+      - name: Verify checked-out Android shared libraries are real ELF files
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+
+          root = Path("android/app/src/main/jniLibs")
+          libs = sorted(root.rglob("*.so"))
+          if not libs:
+              raise SystemExit("No Android JNI shared libraries found")
+          bad = []
+          for lib in libs:
+              with lib.open("rb") as f:
+                  magic = f.read(4)
+              if magic != bytes.fromhex("7f454c46"):
+                  with lib.open("rb") as f:
+                      preview = f.read(120).decode("utf-8", "replace").replace("\n", " ")
+                  bad.append((str(lib), magic.hex(), preview))
+          if bad:
+              for path, magic, preview in bad:
+                  print(f"INVALID shared library: {path}; magic={magic}; content={preview}")
+              raise SystemExit("Git LFS objects were not checked out; refusing to package pointer files")
+          print(f"Verified {len(libs)} ELF shared libraries")
+          PY
 
       - name: Download and install generated game sources
         env:
@@ -60,8 +86,8 @@ jobs:
           DOWNLOAD_TOKEN: ${{ secrets.RE5_GENERATED_SRC_TOKEN }}
         run: |
           set -euo pipefail
-          URL="${INPUT_URL:-${CONFIG_URL:-}}"
-          EXPECTED_SHA256="${INPUT_SHA256:-${CONFIG_SHA256:-}}"
+          URL="${INPUT_URL:-${CONFIG_URL:-https://github.com/Snap888/demons-souls-recomp/releases/download/Re/re5-generated-src.tar.gz}}"
+          EXPECTED_SHA256="${INPUT_SHA256:-${CONFIG_SHA256:-7b289e8be4f5140f404142ed338b477e51481059d18c19f728fb36b3bffa0d09}}"
           if [ -z "$URL" ]; then
             echo "::error::Set workflow_dispatch input generated_src_url or repository variable RE5_GENERATED_SRC_URL."
             exit 1
@@ -85,10 +111,14 @@ jobs:
             echo "$EXPECTED_SHA256  $ARCHIVE" | sha256sum --check --status
           fi
 
-          tar -tzf "$ARCHIVE" | grep -q '^generated/src/re5_dispatch_table.c$' || {
+          CONTENTS="$RUNNER_TEMP/re5-generated-src.contents"
+          tar -tzf "$ARCHIVE" > "$CONTENTS"
+          if ! grep -Fxq "generated/src/re5_dispatch_table.c" "$CONTENTS"; then
             echo "::error::Archive must contain generated/src/re5_dispatch_table.c (create it with tar -czf ... generated/src work/catalog.json)."
+            echo "Archive entries (first 40):"
+            sed -n '1,40p' "$CONTENTS"
             exit 1
-          }
+          fi
           tar -xzf "$ARCHIVE" -C "$GITHUB_WORKSPACE"
           test -s generated/src/re5_dispatch_table.c
           test -s work/catalog.json
@@ -108,7 +138,9 @@ jobs:
           python-version: '3.11'
 
       - name: Install Android SDK, NDK and CMake
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
 
       - name: Install required Android packages
         run: |
@@ -117,10 +149,10 @@ jobs:
             "platforms;android-35" \
             "build-tools;36.0.0" \
             "ndk;27.2.12479018" \
-            "cmake;3.22.1"
+            "cmake;3.30.3"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
-          echo "$ANDROID_HOME/cmake/3.22.1/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/cmake/3.30.3/bin" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin" >> "$GITHUB_PATH"
 
       - name: Install host build tools
@@ -162,6 +194,21 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | \
             grep -E "package: name='com\.re5\.recompiled'|native-code: 'arm64-v8a'"
           ls -lh "$APK"
+          python3 - <<'PY'
+          import zipfile
+          apk = "android/app/build/outputs/apk/debug/app-debug.apk"
+          bad = []
+          with zipfile.ZipFile(apk) as z:
+              libs = [n for n in z.namelist() if n.endswith(".so")]
+              for name in libs:
+                  if z.read(name)[:4] != bytes.fromhex("7f454c46"):
+                      bad.append(name)
+          if not libs:
+              raise SystemExit("APK contains no native shared libraries")
+          if bad:
+              raise SystemExit("APK contains invalid/non-ELF shared libraries: " + ", ".join(bad))
+          print(f"Verified {len(libs)} ELF libraries inside APK")
+          PY
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

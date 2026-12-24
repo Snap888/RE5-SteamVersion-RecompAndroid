@@ -803,5 +803,10 @@
  "⚙ PAINEL": "⚙ PANEL",
  "✋ Usando o toque": "✋ Using touch",
  "✓ SALVAR": "✓ SAVE",
- "🎮 Usando o controle · toque na tela para voltar": "🎮 Using the controller · touch the screen to go back"
+ "🎮 Usando o controle · toque na tela para voltar": "🎮 Using the controller · touch the screen to go back",
+ "Idioma do jogo": "Game language",
+ "Usa os recursos de texto do idioma selecionado. Requer reiniciar o jogo.": "Uses text resources for the selected language. Restart the game to apply.",
+ "Inglês": "English",
+ "Russo": "Russian",
+ "Idioma do jogo salvo. Feche e abra o jogo para aplicar.": "Game language saved. Close and reopen the game to apply."
 }

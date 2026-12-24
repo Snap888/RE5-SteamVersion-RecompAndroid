@@ -810,5 +810,10 @@
  "⚙ PAINEL": "⚙ パネル",
  "✋ Usando o toque": "✋ タッチを使用中",
  "✓ SALVAR": "✓ 保存",
- "🎮 Usando o controle · toque na tela para voltar": "🎮 コントローラーを使用中・画面に触れると戻ります"
+ "🎮 Usando o controle · toque na tela para voltar": "🎮 コントローラーを使用中・画面に触れると戻ります",
+ "Idioma do jogo": "ゲーム内言語",
+ "Usa os recursos de texto do idioma selecionado. Requer reiniciar o jogo.": "選択した言語のテキストリソースを使用します。適用するにはゲームを再起動してください。",
+ "Inglês": "英語",
+ "Russo": "ロシア語",
+ "Idioma do jogo salvo. Feche e abra o jogo para aplicar.": "ゲーム内言語を保存しました。適用するにはゲームを終了して再起動してください。"
 }

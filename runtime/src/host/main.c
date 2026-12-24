@@ -26,6 +26,7 @@
 #define SDL_MAIN_HANDLED
 #include <SDL2/SDL.h>
 #include "re5/runtime.h"
+#include "re5/language.h"
 
 #define HOST_STACK_BYTES ((size_t)256 << 20)   /* o código gerado aninha uma chamada C por chamada do guest */
 #define GUEST_MAIN_STACK (64u << 20)
@@ -82,8 +83,8 @@ static void load_env_file(const char *path)
         /* só as chaves do projeto (RE5VK_* é o backend Vulkan nativo: antes ficava de fora, e as
          * chaves de diagnóstico dele no re5_env.txt eram ignoradas sem aviso) */
         if (strncmp(key, "RE5_", 4) && strncmp(key, "RE5VK_", 6) && strncmp(key, "RE5VK2_", 7) &&
-            strncmp(key, "DXVK_", 5)) {
-            fprintf(stderr, "[host] %s: chave ignorada (fora de RE5_/RE5VK_/RE5VK2_/DXVK_): %s\n", path, key);
+            strncmp(key, "DXVK_", 5) && strcmp(key, "SSELanguage") != 0) {
+            fprintf(stderr, "[host] %s: chave ignorada (fora de RE5_/RE5VK_/RE5VK2_/DXVK_/SSELanguage): %s\n", path, key);
             continue;
         }
         if (getenv(key)) continue;
@@ -187,6 +188,8 @@ static int re5_main_entry(int argc, char **argv)
         if (e && *e) snprintf(envf, sizeof envf, "%s", e);
         else snprintf(envf, sizeof envf, "%s/re5_env.txt", game_dir);
         load_env_file(envf);
+        fprintf(stderr, "[host] game language: %s (Steam=%s), env=%s\\n",
+                re5_language_windows_name(), re5_language_steam_name(), envf);
     }
 
     SDL_SetMainReady();

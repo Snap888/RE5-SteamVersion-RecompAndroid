@@ -811,5 +811,10 @@
  "⚙ PAINEL": "⚙ 面板",
  "✋ Usando o toque": "✋ 正在使用触摸",
  "✓ SALVAR": "✓ 保存",
- "🎮 Usando o controle · toque na tela para voltar": "🎮 正在使用手柄 · 触摸屏幕切回"
+ "🎮 Usando o controle · toque na tela para voltar": "🎮 正在使用手柄 · 触摸屏幕切回",
+ "Idioma do jogo": "游戏语言",
+ "Usa os recursos de texto do idioma selecionado. Requer reiniciar o jogo.": "使用所选语言的文本资源。需要重新启动游戏才能生效。",
+ "Inglês": "英语",
+ "Russo": "俄语",
+ "Idioma do jogo salvo. Feche e abra o jogo para aplicar.": "游戏语言已保存。请关闭并重新启动游戏以应用。"
 }

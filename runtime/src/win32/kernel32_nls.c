@@ -1,24 +1,33 @@
 /*
  * kernel32_nls.c - code pages e locale (Fase 3, etapa 3.5).
  *
- * O guest vê um Windows em inglês dos EUA: ANSI = 1252, OEM = 437, LCID 0x0409.
- * É o que o CRT do MSVC 2005 consulta para montar as tabelas de ctype/mbctype e
- * o que o jogo usa para converter caminhos e textos. Conversões cobrem 1252
- * (= Latin-1 com a faixa 0x80-0x9F do Windows), 437 só na faixa ASCII, e UTF-8.
+ * O guest usa o locale configurado em RE5_LANGUAGE: inglês (1252/0x0409) por padrão
+ * ou russo (1251/0x0419). O CRT do MSVC 2005 consulta esses valores para montar
+ * as tabelas de ctype/mbctype e o jogo os usa para converter caminhos e textos.
+ * Também são aceitos explicitamente CP1251, CP1252, CP437, ASCII, Latin-1 e UTF-8.
  * Code page ou tipo de informação que não está aqui aborta (D8).
  */
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 #include "kernel32_internal.h"
+#include "re5/language.h"
 
 #define CP_ACP     0u
 #define CP_OEMCP   1u
 #define CP_THREAD  3u
 #define CP_UTF8    65001u
-#define ACP        1252u
 #define OEMCP      437u
+
+static int russian_locale(void)
+{
+    return re5_language_is_russian();
+}
+#define ACP        (russian_locale() ? 1251u : 1252u)
 #define LANG_ENUS  0x0409u
+#define LANG_RURU  0x0419u
+static uint32_t guest_langid(void) { return russian_locale() ? LANG_RURU : LANG_ENUS; }
 
 /* 0x80-0x9F do cp1252 (0 = não mapeado). */
 static const uint16_t k_1252_hi[32] = {
@@ -26,18 +35,31 @@ static const uint16_t k_1252_hi[32] = {
     0, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0, 0x017E, 0x0178,
 };
 
+/* CP1251: mapa completo dos bytes 0x80-0xFF para Unicode. */
+static const uint16_t k_1251_hi[128] = {
+    0x0402,0x0403,0x201A,0x0453,0x201E,0x2026,0x2020,0x2021,0x20AC,0x2030,0x0409,0x2039,0x040A,0x040C,0x040B,0x040F,
+    0x0452,0x2018,0x2019,0x201C,0x201D,0x2022,0x2013,0x2014,0xFFFD,0x2122,0x0459,0x203A,0x045A,0x045C,0x045B,0x045F,
+    0x00A0,0x040E,0x045E,0x0408,0x00A4,0x0490,0x00A6,0x00A7,0x0401,0x00A9,0x0404,0x00AB,0x00AC,0x00AD,0x00AE,0x0407,
+    0x00B0,0x00B1,0x0406,0x0456,0x0491,0x00B5,0x00B6,0x00B7,0x0451,0x2116,0x0454,0x00BB,0x0458,0x0405,0x0455,0x0457,
+    0x0410,0x0411,0x0412,0x0413,0x0414,0x0415,0x0416,0x0417,0x0418,0x0419,0x041A,0x041B,0x041C,0x041D,0x041E,0x041F,
+    0x0420,0x0421,0x0422,0x0423,0x0424,0x0425,0x0426,0x0427,0x0428,0x0429,0x042A,0x042B,0x042C,0x042D,0x042E,0x042F,
+    0x0430,0x0431,0x0432,0x0433,0x0434,0x0435,0x0436,0x0437,0x0438,0x0439,0x043A,0x043B,0x043C,0x043D,0x043E,0x043F,
+    0x0440,0x0441,0x0442,0x0443,0x0444,0x0445,0x0446,0x0447,0x0448,0x0449,0x044A,0x044B,0x044C,0x044D,0x044E,0x044F
+};
+
 static uint32_t resolve_cp(uint32_t cp)
 {
     if (cp == CP_ACP || cp == CP_THREAD) return ACP;
     if (cp == CP_OEMCP) return OEMCP;
-    if (cp == ACP || cp == OEMCP || cp == CP_UTF8 || cp == 20127u || cp == 28591u) return cp;
+    if (cp == 1251u || cp == 1252u || cp == OEMCP || cp == CP_UTF8 || cp == 20127u || cp == 28591u) return cp;
     re5_fatal("kernel32", "code page %u sem implementação", cp);
 }
 
 static uint16_t sb_to_wide(uint32_t cp, uint8_t b)
 {
     if (b < 0x80) return b;
-    if (cp == ACP) return b < 0xA0 ? (k_1252_hi[b - 0x80] ? k_1252_hi[b - 0x80] : b) : b;
+    if (cp == 1251u) return k_1251_hi[b - 0x80];
+    if (cp == 1252u) return b < 0xA0 ? (k_1252_hi[b - 0x80] ? k_1252_hi[b - 0x80] : b) : b;
     if (cp == 28591u) return b;
     return 0xFFFD;   /* 437/20127 fora do ASCII: não usado pelo jogo até agora */
 }
@@ -45,7 +67,11 @@ static uint16_t sb_to_wide(uint32_t cp, uint8_t b)
 static int wide_to_sb(uint32_t cp, uint16_t w)
 {
     if (w < 0x80) return w;
-    if (cp == ACP) {
+    if (cp == 1251u) {
+        for (int i = 0; i < 128; i++) if (k_1251_hi[i] == w && w != 0xFFFD) return 0x80 + i;
+        return -1;
+    }
+    if (cp == 1252u) {
         if (w >= 0xA0 && w <= 0xFF) return w;
         for (int i = 0; i < 32; i++)
             if (k_1252_hi[i] == w) return 0x80 + i;
@@ -161,8 +187,8 @@ static void k_WideCharToMultiByte(CPU *c)
 
 static void k_GetACP(CPU *c) { c->eax = ACP; }
 static void k_GetOEMCP(CPU *c) { c->eax = OEMCP; }
-static void k_GetUserDefaultLangID(CPU *c) { c->eax = LANG_ENUS; }
-static void k_GetSystemDefaultLangID(CPU *c) { c->eax = LANG_ENUS; }
+static void k_GetUserDefaultLangID(CPU *c) { c->eax = guest_langid(); }
+static void k_GetSystemDefaultLangID(CPU *c) { c->eax = guest_langid(); }
 
 /* CPINFO: MaxCharSize, DefaultChar[2], LeadByte[12]. */
 static void k_GetCPInfo(CPU *c)
@@ -190,8 +216,8 @@ static void k_GetCPInfo(CPU *c)
 #define CT_CTYPE2  2u
 #define CT_CTYPE3  4u
 
-static int is_upper_w(uint32_t w) { return (w >= 'A' && w <= 'Z') || (w >= 0xC0 && w <= 0xDE && w != 0xD7); }
-static int is_lower_w(uint32_t w) { return (w >= 'a' && w <= 'z') || (w >= 0xDF && w <= 0xFF && w != 0xF7); }
+static int is_upper_w(uint32_t w) { return (w >= 'A' && w <= 'Z') || (w >= 0xC0 && w <= 0xDE && w != 0xD7) || (w >= 0x0410 && w <= 0x042F); }
+static int is_lower_w(uint32_t w) { return (w >= 'a' && w <= 'z') || (w >= 0xDF && w <= 0xFF && w != 0xF7) || (w >= 0x0430 && w <= 0x044F); }
 
 static uint16_t ctype1(uint32_t w)
 {
@@ -378,6 +404,25 @@ static void k_GetLocaleInfoA(CPU *c)
     const char *v = NULL;
     for (size_t i = 0; i < sizeof k_locale / sizeof k_locale[0]; i++)
         if (k_locale[i].type == base) v = k_locale[i].value;
+    /* Keep the language-dependent locale fields consistent with CP1251/LCID 0419. */
+    if (russian_locale()) {
+        switch (base) {
+        case 0x0001: v = "0419"; break;       /* LOCALE_ILANGUAGE */
+        case 0x0002: v = "Russian (Russia)"; break;
+        case 0x0003: v = "RUS"; break;
+        case 0x0004: v = "Russian"; break;
+        case 0x0005: v = "7"; break;          /* LOCALE_ICOUNTRY */
+        case 0x0006: v = "Russia"; break;
+        case 0x0007: v = "RUS"; break;
+        case 0x000B: v = "866"; break;        /* LOCALE_IDEFAULTCODEPAGE */
+        case 0x0059: v = "ru"; break;         /* LOCALE_SISO639LANGNAME */
+        case 0x005A: v = "RU"; break;         /* LOCALE_SISO3166CTRYNAME */
+        case 0x1001: v = "Russian"; break;    /* LOCALE_SENGLANGUAGE */
+        case 0x1002: v = "Russia"; break;
+        case 0x1004: v = "1251"; break;       /* LOCALE_IDEFAULTANSICODEPAGE */
+        default: break;
+        }
+    }
     if (!v) re5_fatal("kernel32", "GetLocaleInfoA(lcid 0x%X, tipo 0x%X) sem implementação", re5_arg(c, 0), type);
     c->eax = 0;
     if (type & LOCALE_RETURN_NUMBER) {
@@ -410,7 +455,7 @@ static void k_LocaleNameToLCID(CPU *c)
 {
     uint32_t va = re5_arg(c, 0);
     c->eax = 0;
-    if (!va) { c->eax = LANG_ENUS; return; }   /* LOCALE_NAME_USER_DEFAULT */
+    if (!va) { c->eax = guest_langid(); return; }   /* LOCALE_NAME_USER_DEFAULT */
     char name[86];
     uint32_t n = 0;
     for (uint16_t w; n + 1 < sizeof name && (w = k32_r16(va + 2 * n)) != 0; n++) name[n] = w < 0x80 ? (char)w : '?';
@@ -418,7 +463,7 @@ static void k_LocaleNameToLCID(CPU *c)
     for (size_t i = 0; i < sizeof k_locale_names / sizeof k_locale_names[0]; i++) {
         const char *a = k_locale_names[i].name, *b = name;
         while (*a && (*a | 32) == (*b | 32)) a++, b++;
-        if (!*a && !*b) { c->eax = k_locale_names[i].lcid; return; }
+        if (!*a && !*b) { c->eax = strcmp(k_locale_names[i].name, "!x-sys-default-locale") == 0 ? guest_langid() : k_locale_names[i].lcid; return; }
     }
     RE5_WARN("kernel32", "LocaleNameToLCID(\"%s\"): locale desconhecido", name);
     re5_set_last_error(K32_ERROR_INVALID_PARAMETER);

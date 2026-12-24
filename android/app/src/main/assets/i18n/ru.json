@@ -814,5 +814,10 @@
  "⚙ PAINEL": "⚙ ПАНЕЛЬ",
  "✋ Usando o toque": "✋ Используется касание",
  "✓ SALVAR": "✓ СОХРАНИТЬ",
- "🎮 Usando o controle · toque na tela para voltar": "🎮 Используется геймпад · коснитесь экрана, чтобы вернуться"
+ "🎮 Usando o controle · toque na tela para voltar": "🎮 Используется геймпад · коснитесь экрана, чтобы вернуться",
+ "Idioma do jogo": "Язык игры",
+ "Usa os recursos de texto do idioma selecionado. Requer reiniciar o jogo.": "Использует текстовые ресурсы выбранного языка. Для применения перезапустите игру.",
+ "Inglês": "Английский",
+ "Russo": "Русский",
+ "Idioma do jogo salvo. Feche e abra o jogo para aplicar.": "Язык игры сохранён. Закройте и заново запустите игру."
 }
