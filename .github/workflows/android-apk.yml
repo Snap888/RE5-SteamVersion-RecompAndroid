@@ -85,10 +85,14 @@ jobs:
             echo "$EXPECTED_SHA256  $ARCHIVE" | sha256sum --check --status
           fi
 
-          tar -tzf "$ARCHIVE" | grep -q '^generated/src/re5_dispatch_table.c$' || {
+          ARCHIVE_LIST="$RUNNER_TEMP/re5-generated-src.list"
+          tar -tzf "$ARCHIVE" > "$ARCHIVE_LIST"
+          if ! grep -Fxq 'generated/src/re5_dispatch_table.c' "$ARCHIVE_LIST"; then
             echo "::error::Archive must contain generated/src/re5_dispatch_table.c (create it with tar -czf ... generated/src work/catalog.json)."
+            echo "Archive entries (first 40):"
+            head -40 "$ARCHIVE_LIST"
             exit 1
-          }
+          fi
           tar -xzf "$ARCHIVE" -C "$GITHUB_WORKSPACE"
           test -s generated/src/re5_dispatch_table.c
           test -s work/catalog.json
