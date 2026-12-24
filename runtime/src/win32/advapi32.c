@@ -43,6 +43,7 @@ static const reg_value k_values[] = {
     {"HKLM\\Software\\CAPCOM\\RESIDENT EVIL 5", "GUID", REG_SZ, "", 0},
     {"HKLM\\Software\\CAPCOM\\RESIDENT EVIL 5", "launch", REG_DWORD, NULL, 1},
     {"HKCU\\Software\\CAPCOM\\RESIDENT EVIL 5", "language", REG_SZ, NULL, 0},
+    {"HKCU\\Software\\Valve\\Steam", "Language", REG_SZ, NULL, 0},
     {"HKLM\\HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", "ProcessorNameString", REG_SZ, "Intel(R) Core(TM)2 Duo CPU     E6850  @ 3.00GHz", 0},
     {"HKLM\\HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", "~MHz", REG_DWORD, NULL, 3000},
     {"HKLM\\HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", "VendorIdentifier", REG_SZ, "GenuineIntel", 0},
@@ -129,9 +130,13 @@ static void a_RegQueryValueExA(CPU *c)
     }
     const char *str = v->sz;
     if (v->type == REG_SZ && !str) {
-        const char *lang = getenv("RE5_LANGUAGE");
-        int russian = lang && ((strlen(lang) == 7 && ieq_prefix(lang, "Russian", 7)) || (strlen(lang) == 6 && ieq_prefix(lang, "russia", 6)) || (strlen(lang) == 2 && ieq_prefix(lang, "ru", 2)));
-        str = strncmp(path, "HKCU\\", 5) == 0 ? (russian ? "1049" : "1033") : (russian ? "Russian" : "English");
+        if (strcmp(path, "HKCU\\Software\\Valve\\Steam") == 0) {
+            str = re5_language_steam_name();
+        } else if (strncmp(path, "HKCU\\", 5) == 0) {
+            str = re5_language_is_russian() ? "1049" : "1033";
+        } else {
+            str = re5_language_windows_name();
+        }
     }
     uint32_t need = v->type == REG_SZ ? (uint32_t)strlen(str) + 1 : 4;
     if (type_va) memcpy(re5_g2h(type_va), &v->type, 4);
