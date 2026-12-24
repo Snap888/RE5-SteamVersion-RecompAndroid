@@ -445,7 +445,7 @@ static void k_LocaleNameToLCID(CPU *c)
     for (size_t i = 0; i < sizeof k_locale_names / sizeof k_locale_names[0]; i++) {
         const char *a = k_locale_names[i].name, *b = name;
         while (*a && (*a | 32) == (*b | 32)) a++, b++;
-        if (!*a && !*b) { c->eax = i == 0 ? guest_langid() : k_locale_names[i].lcid; return; }
+        if (!*a && !*b) { c->eax = strcmp(k_locale_names[i].name, "!x-sys-default-locale") == 0 ? guest_langid() : k_locale_names[i].lcid; return; }
     }
     RE5_WARN("kernel32", "LocaleNameToLCID(\"%s\"): locale desconhecido", name);
     re5_set_last_error(K32_ERROR_INVALID_PARAMETER);
