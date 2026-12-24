@@ -1,10 +1,10 @@
 /*
  * kernel32_nls.c - code pages e locale (Fase 3, etapa 3.5).
  *
- * O guest vê um Windows em inglês dos EUA: ANSI = 1252, OEM = 437, LCID 0x0409.
- * É o que o CRT do MSVC 2005 consulta para montar as tabelas de ctype/mbctype e
- * o que o jogo usa para converter caminhos e textos. Conversões cobrem 1252
- * (= Latin-1 com a faixa 0x80-0x9F do Windows), 437 só na faixa ASCII, e UTF-8.
+ * O guest usa o locale configurado em RE5_LANGUAGE: inglês (1252/0x0409) por padrão
+ * ou russo (1251/0x0419). O CRT do MSVC 2005 consulta esses valores para montar
+ * as tabelas de ctype/mbctype e o jogo os usa para converter caminhos e textos.
+ * Também são aceitos explicitamente CP1251, CP1252, CP437, ASCII, Latin-1 e UTF-8.
  * Code page ou tipo de informação que não está aqui aborta (D8).
  */
 #include <ctype.h>
@@ -50,7 +50,7 @@ static uint32_t resolve_cp(uint32_t cp)
 {
     if (cp == CP_ACP || cp == CP_THREAD) return ACP;
     if (cp == CP_OEMCP) return OEMCP;
-    if (cp == ACP || cp == OEMCP || cp == CP_UTF8 || cp == 20127u || cp == 28591u) return cp;
+    if (cp == 1251u || cp == 1252u || cp == OEMCP || cp == CP_UTF8 || cp == 20127u || cp == 28591u) return cp;
     re5_fatal("kernel32", "code page %u sem implementação", cp);
 }
 
