@@ -332,6 +332,8 @@
  "IPs no formato 192.168.0.10, separados por vírgula": "192.168.0.10 の形式の IP をカンマ区切りで",
  "Idioma": "言語",
  "Idioma do app": "アプリの言語",
+ "Idioma do app e do jogo": "アプリとゲームの言語",
+ "Idioma do jogo": "ゲームの言語",
  "Idioma do sistema": "システムの言語",
  "Iluminação": "ライティング",
  "Imediato": "即時",
@@ -505,6 +507,7 @@
  "O driver de GPU escolhido não está mais instalado ou ficou inválido; o jogo usa o driver do sistema.": "選択した GPU ドライバーはインストールされていないか無効になりました。ゲームはシステムのドライバーを使います。",
  "O executável da pasta do jogo não é o mesmo a partir do qual o pacote foi gerado.": "ゲームフォルダーの実行ファイルは、パッケージの生成元と異なります。",
  "O gerador parou (código ": "生成が止まりました（コード ",
+ "O idioma escolhido é aplicado ao iniciar o jogo. Os arquivos de tradução em russo precisam estar instalados.": "選択した言語はゲーム起動時に適用されます。ロシア語の翻訳ファイルをインストールしておく必要があります。",
  "O jogo decompilado (libre5.so) está faltando ou incompleto. Extraia o pacote de novo.": "逆コンパイルしたゲーム（libre5.so）が見つからないか不完全です。パッケージを展開し直してください。",
  "O jogo decompilado foi gerado para outra versão do app (ABI ": "逆コンパイルしたゲームは別のバージョンのアプリ用です（ABI ",
  "O jogo decompilado só funciona com o executável de que foi decompilado. Decompile de novo.": "逆コンパイルしたゲームは、元の実行ファイルとしか動きません。逆コンパイルし直してください。",
@@ -810,8 +813,5 @@
  "⚙ PAINEL": "⚙ パネル",
  "✋ Usando o toque": "✋ タッチを使用中",
  "✓ SALVAR": "✓ 保存",
- "🎮 Usando o controle · toque na tela para voltar": "🎮 コントローラーを使用中・画面に触れると戻ります",
- "Idioma do app e do jogo": "アプリとゲームの言語",
- "Idioma do jogo": "ゲームの言語",
- "O idioma escolhido é aplicado ao iniciar o jogo. Os arquivos de tradução em russo precisam estar instalados.": "選択した言語はゲーム起動時に適用されます。ロシア語の翻訳ファイルをインストールしておく必要があります。"
+ "🎮 Usando o controle · toque na tela para voltar": "🎮 コントローラーを使用中・画面に触れると戻ります"
 }
