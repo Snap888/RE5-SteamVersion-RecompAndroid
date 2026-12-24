@@ -683,6 +683,32 @@ public final class SettingsActivity extends Activity {
                     d.dismiss();
                     recreate();
                 }).show());
+
+        File envFile = new File(GameStorage.gameDir(this), "re5_env.txt");
+        String env = readText(envFile);
+        boolean russian = env.matches("(?s).*\\bRE5_LANGUAGE\\s*=\\s*(?i:Russian|russia|ru)\\b.*");
+        row(L.t("Idioma do jogo"), russian ? L.t("Russo") : L.t("Inglês"), v ->
+                new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        .setTitle(L.t("Idioma do jogo"))
+                        .setMessage(L.t("Usa os recursos de texto do idioma selecionado. Requer reiniciar o jogo."))
+                        .setSingleChoiceItems(new String[]{L.t("Inglês"), L.t("Russo")}, russian ? 1 : 0, (dialog, which) -> {
+                            setGameLanguage(which == 1 ? "Russian" : "English");
+                            dialog.dismiss();
+                            showTab(tab);
+                        }).show());
+    }
+
+    private void setGameLanguage(String language) {
+        File envFile = new File(GameStorage.gameDir(this), "re5_env.txt");
+        String old = readText(envFile);
+        StringBuilder next = new StringBuilder();
+        for (String line : old.split("\\r?\\n")) {
+            if (!line.trim().toUpperCase(Locale.ROOT).startsWith("RE5_LANGUAGE=") && !line.trim().isEmpty())
+                next.append(line.trim()).append('\\n');
+        }
+        if ("Russian".equals(language)) next.append("RE5_LANGUAGE=Russian\\n");
+        writeEnv(envFile, next.toString());
+        Toast.makeText(this, L.t("Idioma do jogo salvo. Feche e abra o jogo para aplicar."), Toast.LENGTH_LONG).show();
     }
 
     private void buildAdvanced() {
