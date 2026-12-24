@@ -12,7 +12,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <strings.h>
 
 #include "re5/runtime.h"
 
@@ -130,7 +129,7 @@ static void a_RegQueryValueExA(CPU *c)
     const char *str = v->sz;
     if (v->type == REG_SZ && !str) {
         const char *lang = getenv("RE5_LANGUAGE");
-        int russian = lang && (!strcasecmp(lang, "Russian") || !strcasecmp(lang, "russia") || !strcasecmp(lang, "ru"));
+        int russian = lang && ((strlen(lang) == 7 && ieq_prefix(lang, "Russian", 7)) || (strlen(lang) == 6 && ieq_prefix(lang, "russia", 6)) || (strlen(lang) == 2 && ieq_prefix(lang, "ru", 2)));
         str = strncmp(path, "HKCU\\", 5) == 0 ? (russian ? "1049" : "1033") : (russian ? "Russian" : "English");
     }
     uint32_t need = v->type == REG_SZ ? (uint32_t)strlen(str) + 1 : 4;
