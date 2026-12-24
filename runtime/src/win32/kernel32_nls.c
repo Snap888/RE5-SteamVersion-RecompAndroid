@@ -267,7 +267,7 @@ static void k_GetStringTypeA(CPU *c)
     int32_t n = (int32_t)re5_arg(c, 3);
     if (n < 0) n = (int32_t)strlen(re5_gstr(src)) + 1;
     for (int32_t i = 0; i < n; i++)
-        k32_w16(out + 2 * (uint32_t)i, ctype_for(type, sb_to_wide(ACP, k32_r8(src + (uint32_t)i))));
+        k32_w16(out + 2 * (uint32_t)i, ctype_for(type, sb_to_wide(selected_acp(), k32_r8(src + (uint32_t)i))));
     c->eax = 1;
 }
 
@@ -317,7 +317,7 @@ static void k_LCMapStringA(CPU *c)
     c->eax = 0;
     if (dn && dn < n) { re5_set_last_error(K32_ERROR_INSUFFICIENT_BUFFER); return; }
     for (int32_t i = 0; i < n && dn; i++) {
-        int b = wide_to_sb(ACP, (uint16_t)map_case(flags, sb_to_wide(ACP, k32_r8(src + (uint32_t)i))));
+        int b = wide_to_sb(selected_acp(), (uint16_t)map_case(flags, sb_to_wide(selected_acp(), k32_r8(src + (uint32_t)i))));
         k32_w8(dst + (uint32_t)i, (uint8_t)(b < 0 ? '?' : b));
     }
     c->eax = (uint32_t)n;
@@ -342,7 +342,7 @@ static uint32_t load_str(uint32_t va, int32_t n, int wide, uint32_t *out)
 {
     uint32_t len = n >= 0 ? (uint32_t)n : wide ? k32_wcslen(va) : (uint32_t)strlen(re5_gstr(va));
     if (len > CMP_MAX) re5_fatal("kernel32", "CompareString: %u caracteres (máximo %u)", len, CMP_MAX);
-    for (uint32_t i = 0; i < len; i++) out[i] = wide ? k32_r16(va + 2 * i) : sb_to_wide(ACP, k32_r8(va + i));
+    for (uint32_t i = 0; i < len; i++) out[i] = wide ? k32_r16(va + 2 * i) : sb_to_wide(selected_acp(), k32_r8(va + i));
     /* Com tamanho explícito, o Windows para no primeiro NUL. */
     for (uint32_t i = 0; i < len; i++) if (!out[i]) return i;
     return len;
@@ -423,12 +423,12 @@ static void k_GetLocaleInfoA(CPU *c)
             case 0x0001: v = "0419"; break;                 /* LOCALE_ILANGUAGE */
             case 0x0002: v = "Russian (Russia)"; break;
             case 0x0003: v = "RUS"; break;
-            case 0x0004: v = "\\xD0\\xF3\\xF1\\xF1\\xEA\\xE8\\xE9"; break; /* Русский, CP1251 */
+            case 0x0004: v = "\xD0\xF3\xF1\xF1\xEA\xE8\xE9"; break; /* Русский, CP1251 */
             case 0x0005: v = "7"; break;
             case 0x0006: v = "Russia"; break;
             case 0x0007: v = "RUS"; break;
             case 0x000B: v = "866"; break;
-            case 0x0014: v = "\\xF0\\xF3\\xE1."; break; /* руб. */
+            case 0x0014: v = "\xF0\xF3\xE1."; break; /* руб. */
             case 0x0015: v = "RUB"; break;
             case 0x001D: v = "."; break;
             case 0x001F: v = "dd.MM.yyyy"; break;
