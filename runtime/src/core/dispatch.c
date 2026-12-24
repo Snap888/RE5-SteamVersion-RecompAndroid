@@ -110,10 +110,14 @@ static RE5_NORETURN void unresolved(CPU *c, uint32_t va, const char *how)
                "--add-seeds <RE5_SEED_LOG>, lift e build)";
         /* Etapa 2.6: o endereço vira semente do próximo catálogo. */
         const char *seed_log = getenv("RE5_SEED_LOG");
-        FILE *f = seed_log ? fopen(seed_log, "a") : NULL;
+        FILE *f = seed_log && *seed_log ? fopen(seed_log, "a") : NULL;
         if (f) {
             fprintf(f, "0x%08X\n", va);
+            fflush(f);
             fclose(f);
+            re5_log(RE5_LOG_ERROR, "dispatch", "endereço ausente 0x%08X salvo em %s", va, seed_log);
+        } else {
+            re5_log(RE5_LOG_ERROR, "dispatch", "não foi possível gravar a semente 0x%08X (RE5_SEED_LOG=%s)", va, seed_log ? seed_log : "(null)");
         }
     }
     const char *name = re5_name_lookup(va);
