@@ -84,7 +84,7 @@ export TMPDIR="$out/tmp"
 mkdir -p "$TMPDIR"
 
 cd "$out"
-"$src/configure" --prefix="$out/install" "${opts[@]}"
+bash "$src/configure" --prefix="$out/install" "${opts[@]}"
 
 make_cmd=make
 command -v mingw32-make >/dev/null && make_cmd=mingw32-make
