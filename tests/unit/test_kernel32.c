@@ -566,6 +566,23 @@ static void test_nls(void)
     uint32_t lbuf = gbuf(16);
     CHECK_EQ_U32(call("GetLocaleInfoA", 4, 0x409u, 0x1004u, lbuf, 16u), 5);
     CHECK(strcmp(re5_g2h(lbuf), "1252") == 0);
+
+    /* Russian game language selects Windows-1251 and the Russian LCID. */
+    CHECK(setenv("RE5_GAME_LANGUAGE", "russian", 1) == 0);
+    CHECK_EQ_U32(call("GetACP", 0), 1251);
+    CHECK_EQ_U32(call("GetUserDefaultLangID", 0), 0x0419);
+    CHECK_EQ_U32(call("GetSystemDefaultLangID", 0), 0x0419);
+    const uint8_t ru1251[] = {0xCF, 0xF0, 0xE8, 0xE2, 0xE5, 0xF2, 0};
+    src = gput(ru1251, sizeof ru1251);
+    CHECK_EQ_U32(call("MultiByteToWideChar", 6, 0u, 0u, src, -1u, w, 32u), 7);
+    const uint16_t ru_wide[] = {0x041F, 0x0440, 0x0438, 0x0432, 0x0435, 0x0442, 0};
+    CHECK(memcmp(re5_g2h(w), ru_wide, sizeof ru_wide) == 0);
+    CHECK_EQ_U32(call("WideCharToMultiByte", 8, 0u, 0u, w, -1u, back, 16u, 0u, 0u), 7);
+    CHECK(memcmp(re5_g2h(back), ru1251, sizeof ru1251) == 0);
+    CHECK_EQ_U32(call("GetLocaleInfoA", 4, 0x419u, 0x1004u, lbuf, 16u), 5);
+    CHECK(strcmp(re5_g2h(lbuf), "1251") == 0);
+    CHECK(setenv("RE5_GAME_LANGUAGE", "english", 1) == 0);
+    CHECK_EQ_U32(call("GetACP", 0), 1252);
 }
 
 static void test_env(void)
