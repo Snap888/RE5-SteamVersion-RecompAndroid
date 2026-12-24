@@ -66,9 +66,9 @@ jobs:
           for lib in libs:
               with lib.open("rb") as f:
                   magic = f.read(4)
-              if magic != b"\\x7fELF":
+              if magic != bytes.fromhex("7f454c46"):
                   with lib.open("rb") as f:
-                      preview = f.read(120).decode("utf-8", "replace").replace("\\n", " ")
+                      preview = f.read(120).decode("utf-8", "replace").replace("\n", " ")
                   bad.append((str(lib), magic.hex(), preview))
           if bad:
               for path, magic, preview in bad:
@@ -201,7 +201,7 @@ jobs:
           with zipfile.ZipFile(apk) as z:
               libs = [n for n in z.namelist() if n.endswith(".so")]
               for name in libs:
-                  if z.read(name)[:4] != b"\\x7fELF":
+                  if z.read(name)[:4] != bytes.fromhex("7f454c46"):
                       bad.append(name)
           if not libs:
               raise SystemExit("APK contains no native shared libraries")
