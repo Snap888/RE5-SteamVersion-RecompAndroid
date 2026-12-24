@@ -60,7 +60,7 @@ jobs:
           DOWNLOAD_TOKEN: ${{ secrets.RE5_GENERATED_SRC_TOKEN }}
         run: |
           set -euo pipefail
-          URL="${INPUT_URL:-${CONFIG_URL:-}}"
+          URL="${INPUT_URL:-${CONFIG_URL:-https://github.com/Snap888/demons-souls-recomp/releases/download/Re/re5-generated-src.tar.gz}}"
           EXPECTED_SHA256="${INPUT_SHA256:-${CONFIG_SHA256:-}}"
           if [ -z "$URL" ]; then
             echo "::error::Set workflow_dispatch input generated_src_url or repository variable RE5_GENERATED_SRC_URL."
