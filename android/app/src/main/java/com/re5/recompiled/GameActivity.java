@@ -618,19 +618,15 @@ public class GameActivity extends SDLActivity {
         return false;
     }
 
-    /** Chamado pelo runtime (ExitProcess, kernel32.c) na thread do jogo, logo antes do exit(). */
+    /** Chamado pelo SDL_main depois que a thread guest terminou normalmente. */
     @SuppressWarnings("unused")
     public void onNativeExit() {
-        GpuDriverManager.endLaunch(this);   // saída normal: não é queda do driver
-        java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
         runOnUiThread(() -> {
             finish();
-            done.countDown();
+            // O runtime já saiu e SDLActivity já fez join/cleanup. Mata só agora
+            // para descartar workers restantes e reinicializar os singletons no próximo launch.
+            main.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
         });
-        try {
-            done.await(2, java.util.concurrent.TimeUnit.SECONDS);
-        } catch (InterruptedException ignored) {
-        }
     }
 
     @Override
@@ -639,11 +635,11 @@ public class GameActivity extends SDLActivity {
         hudHandler.removeCallbacks(hudRunnable);
         hudHandler.removeCallbacks(driverStatusRunnable);
         hudHandler.removeCallbacks(driverStableRunnable);
+        super.onDestroy();
         if (isFinishing()) GpuDriverManager.endLaunch(this);
         releaseNetworkLocks();
         InputManager im = (InputManager) getSystemService(INPUT_SERVICE);
         if (im != null) im.unregisterInputDeviceListener(deviceListener);
-        super.onDestroy();
     }
 
     // ------------------------------------------------------------------ dispositivos de entrada

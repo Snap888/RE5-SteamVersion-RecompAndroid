@@ -14,6 +14,11 @@
 #include "re5/thunks.h"
 #include "re5/vfs.h"
 
+/* No Android, encerra o guest principal sem chamar exit() no processo ART. */
+#if defined(__ANDROID__)
+void re5_host_exit_process(uint32_t code);
+#endif
+
 /* Memória, thunks e log. Chamado uma vez, antes de carregar a imagem. 0 = ok. */
 int re5_runtime_init(void);
 

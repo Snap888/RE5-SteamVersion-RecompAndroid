@@ -599,33 +599,36 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
     protected void onDestroy() {
         Log.v(TAG, "onDestroy()");
 
+        if (SDLActivity.mBrokenLibraries) {
+            if (mHIDDeviceManager != null) {
+                HIDDeviceManager.release(mHIDDeviceManager);
+                mHIDDeviceManager = null;
+            }
+            SDLAudioManager.release(this);
+            super.onDestroy();
+            return;
+        }
+
+        /* Não destrua HID/Audio enquanto SDLThread ainda executa código nativo.
+         * O runtime pode pedir ExitProcess durante o teardown do jogo; nesse caso
+         * SDL_main retorna e este join garante que os callbacks nativos acabaram. */
+        if (SDLActivity.mSDLThread != null) {
+            SDLActivity.nativeSendQuit();
+            try {
+                SDLActivity.mSDLThread.join();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                Log.v(TAG, "Interrupted while stopping SDLThread: " + e);
+            }
+            if (!SDLActivity.mSDLThread.isAlive()) SDLActivity.mSDLThread = null;
+        }
+
         if (mHIDDeviceManager != null) {
             HIDDeviceManager.release(mHIDDeviceManager);
             mHIDDeviceManager = null;
         }
-
         SDLAudioManager.release(this);
-
-        if (SDLActivity.mBrokenLibraries) {
-           super.onDestroy();
-           return;
-        }
-
-        if (SDLActivity.mSDLThread != null) {
-
-            // Send Quit event to "SDLThread" thread
-            SDLActivity.nativeSendQuit();
-
-            // Wait for "SDLThread" thread to end
-            try {
-                SDLActivity.mSDLThread.join();
-            } catch(Exception e) {
-                Log.v(TAG, "Problem stopping SDLThread: " + e);
-            }
-        }
-
         SDLActivity.nativeQuit();
-
         super.onDestroy();
     }
 
