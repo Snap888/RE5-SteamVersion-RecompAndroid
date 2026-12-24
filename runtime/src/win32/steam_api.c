@@ -36,6 +36,7 @@
 #endif
 
 #include "re5/runtime.h"
+#include "re5/language.h"
 #include "re5/steam_lan.h"
 #include "rl_achievements.h"
 
@@ -526,9 +527,7 @@ static void t_GetAPICallResult(CPU *c)
 
 static void t_GetSteamUILanguage(CPU *c)
 {
-    static uint32_t s;
-    if (!s) s = gstr("english");
-    c->eax = s;
+    c->eax = gstr_intern(re5_language_steam_name());
 }
 
 static const method k_utils[] = {
@@ -558,9 +557,14 @@ static void a_True(CPU *c) { ret_bool(c, 1); }
 
 static void a_GetCurrentGameLanguage(CPU *c)
 {
-    static uint32_t s;
-    if (!s) s = gstr("english");
-    c->eax = s;
+    c->eax = gstr_intern(re5_language_steam_name());
+}
+
+static void a_GetAvailableGameLanguages(CPU *c)
+{
+    /* The Android package includes the English base assets and the Russian
+     * language resources; Steamworks expects a comma-separated language list. */
+    c->eax = gstr_intern("english,russian");
 }
 
 /* A Gold Edition inclui os dois episódios extras; o jogo confere a posse pelo id. */
@@ -586,7 +590,7 @@ static const method k_apps[] = {
     {2, "BIsCybercafe", t_False, 0},
     {3, "BIsVACBanned", t_False, 0},
     {4, "GetCurrentGameLanguage", a_GetCurrentGameLanguage, 0},
-    {5, "GetAvailableGameLanguages", a_GetCurrentGameLanguage, 0},
+    {5, "GetAvailableGameLanguages", a_GetAvailableGameLanguages, 0},
     {6, "BIsSubscribedApp", a_True, 4},
     {7, "BIsDlcInstalled", a_BIsDlcInstalled, 4},
     {8, "GetEarliestPurchaseUnixTime", t_Zero, 4},
