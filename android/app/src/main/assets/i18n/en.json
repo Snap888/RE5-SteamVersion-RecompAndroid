@@ -803,5 +803,8 @@
  "⚙ PAINEL": "⚙ PANEL",
  "✋ Usando o toque": "✋ Using touch",
  "✓ SALVAR": "✓ SAVE",
- "🎮 Usando o controle · toque na tela para voltar": "🎮 Using the controller · touch the screen to go back"
+ "🎮 Usando o controle · toque na tela para voltar": "🎮 Using the controller · touch the screen to go back",
+ "Idioma do app e do jogo": "App and game language",
+ "Idioma do jogo": "Game language",
+ "O idioma escolhido é aplicado ao iniciar o jogo. Os arquivos de tradução em russo precisam estar instalados.": "The selected language is applied when the game starts. Russian translation files must be installed."
 }
