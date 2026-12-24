@@ -12,6 +12,7 @@
 #include <stdlib.h>
 
 #include "kernel32_internal.h"
+#include "re5/language.h"
 
 #define CP_ACP     0u
 #define CP_OEMCP   1u
@@ -21,9 +22,7 @@
 
 static int russian_locale(void)
 {
-    const char *lang = getenv("RE5_LANGUAGE");
-    if (!lang) return 0;
-    return strcmp(lang, "Russian") == 0 || strcmp(lang, "russia") == 0 || strcmp(lang, "ru") == 0;
+    return re5_language_is_russian();
 }
 #define ACP        (russian_locale() ? 1251u : 1252u)
 #define LANG_ENUS  0x0409u
@@ -405,6 +404,25 @@ static void k_GetLocaleInfoA(CPU *c)
     const char *v = NULL;
     for (size_t i = 0; i < sizeof k_locale / sizeof k_locale[0]; i++)
         if (k_locale[i].type == base) v = k_locale[i].value;
+    /* Keep the language-dependent locale fields consistent with CP1251/LCID 0419. */
+    if (russian_locale()) {
+        switch (base) {
+        case 0x0001: v = "0419"; break;       /* LOCALE_ILANGUAGE */
+        case 0x0002: v = "Russian (Russia)"; break;
+        case 0x0003: v = "RUS"; break;
+        case 0x0004: v = "Russian"; break;
+        case 0x0005: v = "7"; break;          /* LOCALE_ICOUNTRY */
+        case 0x0006: v = "Russia"; break;
+        case 0x0007: v = "RUS"; break;
+        case 0x000B: v = "866"; break;        /* LOCALE_IDEFAULTCODEPAGE */
+        case 0x0059: v = "ru"; break;         /* LOCALE_SISO639LANGNAME */
+        case 0x005A: v = "RU"; break;         /* LOCALE_SISO3166CTRYNAME */
+        case 0x1001: v = "Russian"; break;    /* LOCALE_SENGLANGUAGE */
+        case 0x1002: v = "Russia"; break;
+        case 0x1004: v = "1251"; break;       /* LOCALE_IDEFAULTANSICODEPAGE */
+        default: break;
+        }
+    }
     if (!v) re5_fatal("kernel32", "GetLocaleInfoA(lcid 0x%X, tipo 0x%X) sem implementação", re5_arg(c, 0), type);
     c->eax = 0;
     if (type & LOCALE_RETURN_NUMBER) {
