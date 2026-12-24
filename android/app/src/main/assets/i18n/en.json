@@ -329,6 +329,8 @@
  "IPs no formato 192.168.0.10, separados por vírgula": "IPs like 192.168.0.10, separated by commas",
  "Idioma": "Language",
  "Idioma do app": "App language",
+ "Idioma do app e do jogo": "App and game language",
+ "Idioma do jogo": "Game language",
  "Idioma do sistema": "System language",
  "Iluminação": "Lighting",
  "Imediato": "Immediate",
@@ -499,6 +501,7 @@
  "O driver de GPU escolhido não está mais instalado ou ficou inválido; o jogo usa o driver do sistema.": "The chosen GPU driver is no longer installed or became invalid; the game uses the system driver.",
  "O executável da pasta do jogo não é o mesmo a partir do qual o pacote foi gerado.": "The executable in the game folder is not the one the package was generated from.",
  "O gerador parou (código ": "The generator stopped (code ",
+ "O idioma escolhido é aplicado ao iniciar o jogo. Os arquivos de tradução em russo precisam estar instalados.": "The selected language is applied when the game starts. Russian translation files must be installed.",
  "O jogo decompilado (libre5.so) está faltando ou incompleto. Extraia o pacote de novo.": "The decompiled game (libre5.so) is missing or incomplete. Extract the package again.",
  "O jogo decompilado foi gerado para outra versão do app (ABI ": "The decompiled game was made for another app version (ABI ",
  "O jogo decompilado só funciona com o executável de que foi decompilado. Decompile de novo.": "The decompiled game only works with the executable it was decompiled from. Decompile again.",
@@ -803,8 +806,5 @@
  "⚙ PAINEL": "⚙ PANEL",
  "✋ Usando o toque": "✋ Using touch",
  "✓ SALVAR": "✓ SAVE",
- "🎮 Usando o controle · toque na tela para voltar": "🎮 Using the controller · touch the screen to go back",
- "Idioma do app e do jogo": "App and game language",
- "Idioma do jogo": "Game language",
- "O idioma escolhido é aplicado ao iniciar o jogo. Os arquivos de tradução em russo precisam estar instalados.": "The selected language is applied when the game starts. Russian translation files must be installed."
+ "🎮 Usando o controle · toque na tela para voltar": "🎮 Using the controller · touch the screen to go back"
 }
