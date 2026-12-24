@@ -1444,6 +1444,10 @@ T = {
 'Máxima (120 Hz onde houver): o quadro aparece assim que fica pronto, em vez de esperar o próximo 1/60 s, e o FPS pode passar de 60. Gasta um pouco mais de bateria. 60 Hz = como antes.': ('Highest (120 Hz where available): each frame shows as soon as it is ready instead of waiting for the next 1/60 s, and FPS can go above 60. Uses a little more battery. 60 Hz = as before.', 'Máxima (120 Hz donde haya): el cuadro aparece en cuanto está listo, en vez de esperar el siguiente 1/60 s, y los FPS pueden pasar de 60. Gasta un poco más de batería. 60 Hz = como antes.', '最高（支持时为 120 Hz）：每帧一完成就显示，而不必等下一个 1/60 秒，FPS 可超过 60。会多耗一点电。60 Hz = 与之前相同。', 'Максимальная (120 Гц, где есть): кадр показывается сразу, как готов, а не ждёт следующей 1/60 с, и FPS может превышать 60. Чуть больше расход батареи. 60 Гц — как раньше.', '最大（対応機種では 120 Hz）：フレームは次の 1/60 秒を待たずに完成しだい表示され、FPS は 60 を超えられます。バッテリー消費が少し増えます。60 Hz = 従来どおり。'),
 'Máxima do aparelho': ('Device maximum', 'Máxima del dispositivo', '设备最高', 'Максимум устройства', '端末の最大'),
 'O sistema escolhe': ('Let the system choose', 'El sistema elige', '由系统决定', 'Решает система', 'システムに任せる'),
+
+"Idioma do app e do jogo": ("App and game language", "Idioma de la aplicación y del juego", "应用和游戏语言", "Язык приложения и игры", "アプリとゲームの言語"),
+"Idioma do jogo": ("Game language", "Idioma del juego", "游戏语言", "Язык игры", "ゲームの言語"),
+"O idioma escolhido é aplicado ao iniciar o jogo. Os arquivos de tradução em russo precisam estar instalados.": ("The selected language is applied when the game starts. Russian translation files must be installed.", "El idioma seleccionado se aplica al iniciar el juego. Deben estar instalados los archivos de traducción al ruso.", "所选语言将在游戏启动时应用。必须安装俄语翻译文件。", "Выбранный язык применяется при запуске игры. Файлы русского перевода должны быть установлены.", "選択した言語はゲーム起動時に適用されます。ロシア語の翻訳ファイルをインストールしておく必要があります。"),
 }
 
 LANGS = ["en", "es", "zh", "ru", "ja"]
