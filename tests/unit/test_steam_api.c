@@ -139,6 +139,24 @@ int main(int argc, char **argv)
     uint32_t utils = flat("SteamUtils", 0, NULL);
     CHECK_EQ_U32(vcall(utils, 9, 0, NULL), 21690);     /* GetAppID */
 
+    /* Language selection is shared by Steamworks, the registry shim and NLS. */
+    uint32_t apps = flat("SteamApps", 0, NULL);
+#if defined(_WIN32)
+    _putenv_s("RE5_LANGUAGE", "Russian");
+#else
+    setenv("RE5_LANGUAGE", "Russian", 1);
+#endif
+    CHECK(strcmp(re5_gstr(vcall(apps, 4, 0, NULL)), "russian") == 0);
+    CHECK(strcmp(re5_gstr(vcall(apps, 5, 0, NULL)), "english,russian") == 0);
+    CHECK(strcmp(re5_gstr(vcall(utils, 23, 0, NULL)), "russian") == 0);
+#if defined(_WIN32)
+    _putenv_s("RE5_LANGUAGE", "English");
+#else
+    setenv("RE5_LANGUAGE", "English", 1);
+#endif
+    CHECK(strcmp(re5_gstr(vcall(apps, 4, 0, NULL)), "english") == 0);
+    CHECK(strcmp(re5_gstr(vcall(utils, 23, 0, NULL)), "english") == 0);
+
     /* CCallback<UserStatsReceived_t>: vtable [0] Run(p, bool, call), [1] Run(p), [2] tamanho. */
     uint32_t vt = gbuf(12), cb = gbuf(16);
     wr32(vt, re5_thunk_new("teste!RunResult", cb_run_result, 16, NULL));
