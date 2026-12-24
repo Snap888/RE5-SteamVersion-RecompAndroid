@@ -687,15 +687,17 @@ public final class SettingsActivity extends Activity {
         File envFile = new File(GameStorage.gameDir(this), "re5_env.txt");
         String env = readText(envFile);
         boolean russian = env.matches("(?s).*\\bRE5_LANGUAGE\\s*=\\s*(?i:Russian|russia|ru)\\b.*");
-        row(L.t("Idioma do jogo"), russian ? L.t("Russo") : L.t("Inglês"), v ->
-                new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        action(L.t("Idioma do jogo"),
+                (russian ? L.t("Russo") : L.t("Inglês")) + " — " +
+                        L.t("Usa os recursos de texto do idioma selecionado. Requer reiniciar o jogo."),
+                () -> new AlertDialog.Builder(this)
                         .setTitle(L.t("Idioma do jogo"))
-                        .setMessage(L.t("Usa os recursos de texto do idioma selecionado. Requer reiniciar o jogo."))
-                        .setSingleChoiceItems(new String[]{L.t("Inglês"), L.t("Russo")}, russian ? 1 : 0, (dialog, which) -> {
+                        .setItems(new String[]{L.t("Inglês"), L.t("Russo")}, (dialog, which) -> {
                             setGameLanguage(which == 1 ? "Russian" : "English");
-                            dialog.dismiss();
                             showTab(tab);
-                        }).show());
+                        })
+                        .setNegativeButton(L.t("Cancelar"), null)
+                        .show());
     }
 
     private void setGameLanguage(String language) {
