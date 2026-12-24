@@ -23,6 +23,15 @@ on:
       - 'CMakePresets.json'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
+    inputs:
+      generated_src_url:
+        description: 'HTTPS download URL for re5-generated-src.tar.gz (or set repository variable RE5_GENERATED_SRC_URL)'
+        required: false
+        type: string
+      generated_src_sha256:
+        description: 'Optional SHA-256 checksum (or set repository variable RE5_GENERATED_SRC_SHA256)'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -41,6 +50,51 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
+
+      - name: Download and install generated game sources
+        env:
+          INPUT_URL: ${{ inputs.generated_src_url }}
+          CONFIG_URL: ${{ vars.RE5_GENERATED_SRC_URL }}
+          INPUT_SHA256: ${{ inputs.generated_src_sha256 }}
+          CONFIG_SHA256: ${{ vars.RE5_GENERATED_SRC_SHA256 }}
+          DOWNLOAD_TOKEN: ${{ secrets.RE5_GENERATED_SRC_TOKEN }}
+        run: |
+          set -euo pipefail
+          URL="${INPUT_URL:-${CONFIG_URL:-}}"
+          EXPECTED_SHA256="${INPUT_SHA256:-${CONFIG_SHA256:-}}"
+          if [ -z "$URL" ]; then
+            echo "::error::Set workflow_dispatch input generated_src_url or repository variable RE5_GENERATED_SRC_URL."
+            exit 1
+          fi
+          case "$URL" in
+            https://*) ;;
+            *) echo "::error::Generated source archive URL must use HTTPS."; exit 1 ;;
+          esac
+
+          mkdir -p build/generated-download
+          ARCHIVE="$RUNNER_TEMP/re5-generated-src.tar.gz"
+          if [ -n "$DOWNLOAD_TOKEN" ]; then
+            curl --fail --location --retry 3 \
+              --header "Authorization: Bearer $DOWNLOAD_TOKEN" \
+              "$URL" --output "$ARCHIVE"
+          else
+            curl --fail --location --retry 3 "$URL" --output "$ARCHIVE"
+          fi
+
+          if [ -n "$EXPECTED_SHA256" ]; then
+            echo "$EXPECTED_SHA256  $ARCHIVE" | sha256sum --check --status
+          fi
+
+          tar -tzf "$ARCHIVE" | grep -q '^generated/src/re5_dispatch_table.c$' || {
+            echo "::error::Archive must contain generated/src/re5_dispatch_table.c (create it with tar -czf ... generated/src work/catalog.json)."
+            exit 1
+          }
+          tar -xzf "$ARCHIVE" -C "$GITHUB_WORKSPACE"
+          test -s generated/src/re5_dispatch_table.c
+          test -s work/catalog.json
+          echo "Generated source installed:"
+          du -sh generated/src
+          sha256sum "$ARCHIVE"
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -93,7 +147,6 @@ jobs:
 
       - name: Prepare Gradle for hosted Linux runner
         run: |
-          # The checked-in gradle.properties contains a developer-specific Windows JDK path.
           sed -i '/^org\.gradle\.java\.home=/d' android/gradle.properties
           chmod +x android/gradlew
 
