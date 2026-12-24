@@ -38,10 +38,10 @@ typedef struct {
 
 static const reg_value k_values[] = {
     {"HKLM\\Software\\CAPCOM\\RESIDENT EVIL 5", "installdir", REG_SZ, RE5_VFS_INSTALL_DIR, 0},
-    {"HKLM\\Software\\CAPCOM\\RESIDENT EVIL 5", "language", REG_SZ, "English", 0},
+    {"HKLM\\Software\\CAPCOM\\RESIDENT EVIL 5", "language", REG_SZ, NULL, 0},
     {"HKLM\\Software\\CAPCOM\\RESIDENT EVIL 5", "GUID", REG_SZ, "", 0},
     {"HKLM\\Software\\CAPCOM\\RESIDENT EVIL 5", "launch", REG_DWORD, NULL, 1},
-    {"HKCU\\Software\\CAPCOM\\RESIDENT EVIL 5", "language", REG_SZ, "1033", 0},
+    {"HKCU\\Software\\CAPCOM\\RESIDENT EVIL 5", "language", REG_SZ, NULL, 0},
     {"HKLM\\HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", "ProcessorNameString", REG_SZ, "Intel(R) Core(TM)2 Duo CPU     E6850  @ 3.00GHz", 0},
     {"HKLM\\HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", "~MHz", REG_DWORD, NULL, 3000},
     {"HKLM\\HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", "VendorIdentifier", REG_SZ, "GenuineIntel", 0},
@@ -126,14 +126,20 @@ static void a_RegQueryValueExA(CPU *c)
         c->eax = A32_ERROR_FILE_NOT_FOUND;
         return;
     }
-    uint32_t need = v->type == REG_SZ ? (uint32_t)strlen(v->sz) + 1 : 4;
+    const char *str = v->sz;
+    if (v->type == REG_SZ && !str) {
+        const char *lang = getenv("RE5_LANGUAGE");
+        int russian = lang && (!strcasecmp(lang, "Russian") || !strcasecmp(lang, "russia") || !strcasecmp(lang, "ru"));
+        str = strncmp(path, "HKCU\\", 5) == 0 ? (russian ? "1049" : "1033") : (russian ? "Russian" : "English");
+    }
+    uint32_t need = v->type == REG_SZ ? (uint32_t)strlen(str) + 1 : 4;
     if (type_va) memcpy(re5_g2h(type_va), &v->type, 4);
     uint32_t have = 0;
     if (size_va) memcpy(&have, re5_g2h(size_va), 4);
     c->eax = A32_ERROR_SUCCESS;
     if (data) {
         if (!size_va || have < need) c->eax = A32_ERROR_MORE_DATA;
-        else if (v->type == REG_SZ) memcpy(re5_g2h(data), v->sz, need);
+        else if (v->type == REG_SZ) memcpy(re5_g2h(data), str, need);
         else memcpy(re5_g2h(data), &v->dword, 4);
     }
     if (size_va) memcpy(re5_g2h(size_va), &need, 4);
