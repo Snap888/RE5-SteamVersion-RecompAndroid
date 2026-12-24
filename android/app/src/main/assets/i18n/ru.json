@@ -814,5 +814,8 @@
  "⚙ PAINEL": "⚙ ПАНЕЛЬ",
  "✋ Usando o toque": "✋ Используется касание",
  "✓ SALVAR": "✓ СОХРАНИТЬ",
- "🎮 Usando o controle · toque na tela para voltar": "🎮 Используется геймпад · коснитесь экрана, чтобы вернуться"
+ "🎮 Usando o controle · toque na tela para voltar": "🎮 Используется геймпад · коснитесь экрана, чтобы вернуться",
+ "Idioma do app e do jogo": "Язык приложения и игры",
+ "Idioma do jogo": "Язык игры",
+ "O idioma escolhido é aplicado ao iniciar o jogo. Os arquivos de tradução em russo precisam estar instalados.": "Выбранный язык применяется при запуске игры. Файлы русского перевода должны быть установлены."
 }
