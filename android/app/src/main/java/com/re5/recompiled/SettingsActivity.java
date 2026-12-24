@@ -60,7 +60,7 @@ public final class SettingsActivity extends Activity {
             "Renderizador, resolução, qualidade, FSR e drivers", "Tipo de controle na tela, opacidade, analógico e layout",
             "Monitor de desempenho na tela", "Modo paralelo e threads de trabalho", "LAN, Bluetooth, nome e bandeira",
             "Variáveis do runtime (re5_env.txt) e caches", "Ligar, desligar e ordenar mods", "Pasta externa, exportar, importar e apagar saves",
-            "Idioma do app"};
+            "Idioma do app e do jogo"};
     private static final int[] TAB_ORDER = {TAB_GRAPHICS, TAB_CONTROLS, TAB_NET, TAB_MODS, TAB_PERF, TAB_HUD, TAB_SAVES, TAB_LANG, TAB_ADV};
 
     private static final int BG = 0xFF0A0B0D, SURFACE = 0xFF15171B, SURFACE_2 = 0xFF22252B, STROKE = 0xFF25282E;
@@ -683,6 +683,19 @@ public final class SettingsActivity extends Activity {
                     d.dismiss();
                     recreate();
                 }).show());
+
+        section(L.t("Idioma do jogo"));
+        String gameLanguage = prefs.getString("game_language", "english");
+        int selected = "russian".equalsIgnoreCase(gameLanguage) ? 1 : 0;
+        row(L.t("Idioma do jogo"), selected == 1 ? "Русский" : "English",
+                v -> new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        .setTitle(L.t("Idioma do jogo"))
+                        .setSingleChoiceItems(new String[]{"English", "Русский"}, selected, (d, w) -> {
+                            prefs.edit().putString("game_language", w == 1 ? "russian" : "english").apply();
+                            d.dismiss();
+                            showTab(tab);
+                        }).show());
+        note(L.t("O idioma escolhido é aplicado ao iniciar o jogo. Os arquivos de tradução em russo precisam estar instalados."));
     }
 
     private void buildAdvanced() {
