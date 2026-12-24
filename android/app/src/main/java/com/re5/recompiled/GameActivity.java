@@ -150,7 +150,16 @@ public class GameActivity extends SDLActivity {
 
         try {
             nativeSetenv("SDL_ACCELEROMETER_AS_JOYSTICK", "0");
-        } catch (Throwable ignored) {}
+            // Se o dispatch encontrar uma função ainda não incluída no catálogo,
+            // grava o endereço para a próxima rodada incremental do lifter.
+            File seedLog = new File(gameDir, "runtime_seeds.txt");
+            File seedParent = seedLog.getParentFile();
+            if (seedParent != null) seedParent.mkdirs();
+            nativeSetenv("RE5_SEED_LOG", seedLog.getAbsolutePath());
+            Log.i(TAG, "log de funções ausentes: " + seedLog.getAbsolutePath());
+        } catch (Throwable e) {
+            Log.w(TAG, "não foi possível configurar RE5_SEED_LOG", e);
+        }
 
         SharedPreferences prefs = getSharedPreferences("re5_settings", MODE_PRIVATE);
         // Modo paralelo: as threads do jogo rodam em paralelo, com lock apenas no HLE.
