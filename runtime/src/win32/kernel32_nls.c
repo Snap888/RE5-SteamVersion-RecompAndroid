@@ -16,9 +16,33 @@
 #define CP_OEMCP   1u
 #define CP_THREAD  3u
 #define CP_UTF8    65001u
-#define ACP        1252u
+#define ACP_ENUS   1252u
+#define ACP_RURU   1251u
 #define OEMCP      437u
 #define LANG_ENUS  0x0409u
+#define LANG_RURU  0x0419u
+
+static int selected_russian(void)
+{
+    const char *v = getenv("RE5_GAME_LANGUAGE");
+    return v && (!strcmp(v, "russian") || !strcmp(v, "Russian") ||
+                 !strcmp(v, "RU") || !strcmp(v, "ru"));
+}
+
+static uint32_t selected_acp(void) { return selected_russian() ? ACP_RURU : ACP_ENUS; }
+static uint32_t selected_lcid(void) { return selected_russian() ? LANG_RURU : LANG_ENUS; }
+
+/* Windows-1251 mapping for bytes 0x80..0xFF. Undefined entries map to U+FFFD. */
+static const uint16_t k_1251_hi[128] = {
+    0x0402,0x0403,0x201A,0x0453,0x201E,0x2026,0x2020,0x2021,0x20AC,0x2030,0x0409,0x2039,0x040A,0x040C,0x040B,0x040F,
+    0x0452,0x2018,0x2019,0x201C,0x201D,0x2022,0x2013,0x2014,0xFFFD,0x2122,0x0459,0x203A,0x045A,0x045C,0x045B,0x045F,
+    0x00A0,0x040E,0x045E,0x0408,0x00A4,0x0490,0x00A6,0x00A7,0x0401,0x00A9,0x0404,0x00AB,0x00AC,0x00AD,0x00AE,0x0407,
+    0x00B0,0x00B1,0x0406,0x0456,0x0491,0x00B5,0x00B6,0x00B7,0x0451,0x2116,0x0454,0x00BB,0x0458,0x0405,0x0455,0x0457,
+    0x0410,0x0411,0x0412,0x0413,0x0414,0x0415,0x0416,0x0417,0x0418,0x0419,0x041A,0x041B,0x041C,0x041D,0x041E,0x041F,
+    0x0420,0x0421,0x0422,0x0423,0x0424,0x0425,0x0426,0x0427,0x0428,0x0429,0x042A,0x042B,0x042C,0x042D,0x042E,0x042F,
+    0x0430,0x0431,0x0432,0x0433,0x0434,0x0435,0x0436,0x0437,0x0438,0x0439,0x043A,0x043B,0x043C,0x043D,0x043E,0x043F,
+    0x0440,0x0441,0x0442,0x0443,0x0444,0x0445,0x0446,0x0447,0x0448,0x0449,0x044A,0x044B,0x044C,0x044D,0x044E,0x044F,
+};
 
 /* 0x80-0x9F do cp1252 (0 = não mapeado). */
 static const uint16_t k_1252_hi[32] = {
@@ -28,16 +52,17 @@ static const uint16_t k_1252_hi[32] = {
 
 static uint32_t resolve_cp(uint32_t cp)
 {
-    if (cp == CP_ACP || cp == CP_THREAD) return ACP;
+    if (cp == CP_ACP || cp == CP_THREAD) return selected_acp();
     if (cp == CP_OEMCP) return OEMCP;
-    if (cp == ACP || cp == OEMCP || cp == CP_UTF8 || cp == 20127u || cp == 28591u) return cp;
+    if (cp == ACP_ENUS || cp == ACP_RURU || cp == OEMCP || cp == CP_UTF8 || cp == 20127u || cp == 28591u) return cp;
     re5_fatal("kernel32", "code page %u sem implementação", cp);
 }
 
 static uint16_t sb_to_wide(uint32_t cp, uint8_t b)
 {
     if (b < 0x80) return b;
-    if (cp == ACP) return b < 0xA0 ? (k_1252_hi[b - 0x80] ? k_1252_hi[b - 0x80] : b) : b;
+    if (cp == ACP_ENUS) return b < 0xA0 ? (k_1252_hi[b - 0x80] ? k_1252_hi[b - 0x80] : b) : b;
+    if (cp == ACP_RURU) return k_1251_hi[b - 0x80];
     if (cp == 28591u) return b;
     return 0xFFFD;   /* 437/20127 fora do ASCII: não usado pelo jogo até agora */
 }
@@ -45,10 +70,15 @@ static uint16_t sb_to_wide(uint32_t cp, uint8_t b)
 static int wide_to_sb(uint32_t cp, uint16_t w)
 {
     if (w < 0x80) return w;
-    if (cp == ACP) {
+    if (cp == ACP_ENUS) {
         if (w >= 0xA0 && w <= 0xFF) return w;
         for (int i = 0; i < 32; i++)
             if (k_1252_hi[i] == w) return 0x80 + i;
+        return -1;
+    }
+    if (cp == ACP_RURU) {
+        for (int i = 0; i < 128; i++)
+            if (k_1251_hi[i] == w && w != 0xFFFD) return 0x80 + i;
         return -1;
     }
     if (cp == 28591u && w <= 0xFF) return w;
@@ -159,10 +189,10 @@ static void k_WideCharToMultiByte(CPU *c)
     c->eax = out;
 }
 
-static void k_GetACP(CPU *c) { c->eax = ACP; }
+static void k_GetACP(CPU *c) { c->eax = selected_acp(); }
 static void k_GetOEMCP(CPU *c) { c->eax = OEMCP; }
-static void k_GetUserDefaultLangID(CPU *c) { c->eax = LANG_ENUS; }
-static void k_GetSystemDefaultLangID(CPU *c) { c->eax = LANG_ENUS; }
+static void k_GetUserDefaultLangID(CPU *c) { c->eax = selected_lcid(); }
+static void k_GetSystemDefaultLangID(CPU *c) { c->eax = selected_lcid(); }
 
 /* CPINFO: MaxCharSize, DefaultChar[2], LeadByte[12]. */
 static void k_GetCPInfo(CPU *c)
@@ -190,8 +220,14 @@ static void k_GetCPInfo(CPU *c)
 #define CT_CTYPE2  2u
 #define CT_CTYPE3  4u
 
-static int is_upper_w(uint32_t w) { return (w >= 'A' && w <= 'Z') || (w >= 0xC0 && w <= 0xDE && w != 0xD7); }
-static int is_lower_w(uint32_t w) { return (w >= 'a' && w <= 'z') || (w >= 0xDF && w <= 0xFF && w != 0xF7); }
+static int is_upper_w(uint32_t w) {
+    return (w >= 'A' && w <= 'Z') || (w >= 0xC0 && w <= 0xDE && w != 0xD7) ||
+           (w >= 0x0410 && w <= 0x042F) || w == 0x0401;
+}
+static int is_lower_w(uint32_t w) {
+    return (w >= 'a' && w <= 'z') || (w >= 0xDF && w <= 0xFF && w != 0xF7) ||
+           (w >= 0x0430 && w <= 0x044F) || w == 0x0451;
+}
 
 static uint16_t ctype1(uint32_t w)
 {
@@ -241,10 +277,14 @@ static void k_GetStringTypeA(CPU *c)
 #define LCMAP_UPPERCASE 0x00000200u
 #define NORM_IGNORECASE 0x00000001u
 
-static uint32_t to_lower_w(uint32_t w) { return is_upper_w(w) ? w + 0x20 : w; }
+static uint32_t to_lower_w(uint32_t w) {
+    if (w == 0x0401) return 0x0451;
+    return is_upper_w(w) ? w + 0x20 : w;
+}
 static uint32_t to_upper_w(uint32_t w)
 {
     if (w == 0xDF || w == 0xFF) return w;   /* ß, ÿ: sem maiúscula de 1 unidade no Latin-1 */
+    if (w == 0x0451) return 0x0401;
     return is_lower_w(w) ? w - 0x20 : w;
 }
 
@@ -378,6 +418,30 @@ static void k_GetLocaleInfoA(CPU *c)
     const char *v = NULL;
     for (size_t i = 0; i < sizeof k_locale / sizeof k_locale[0]; i++)
         if (k_locale[i].type == base) v = k_locale[i].value;
+    if (selected_russian()) {
+        switch (base) {
+            case 0x0001: v = "0419"; break;                 /* LOCALE_ILANGUAGE */
+            case 0x0002: v = "Russian (Russia)"; break;
+            case 0x0003: v = "RUS"; break;
+            case 0x0004: v = "\\xD0\\xF3\\xF1\\xF1\\xEA\\xE8\\xE9"; break; /* Русский, CP1251 */
+            case 0x0005: v = "7"; break;
+            case 0x0006: v = "Russia"; break;
+            case 0x0007: v = "RUS"; break;
+            case 0x000B: v = "866"; break;
+            case 0x0014: v = "\\xF0\\xF3\\xE1."; break; /* руб. */
+            case 0x0015: v = "RUB"; break;
+            case 0x001D: v = "."; break;
+            case 0x001F: v = "dd.MM.yyyy"; break;
+            case 0x0020: v = "dddd, d MMMM yyyy"; break;
+            case 0x0021: v = "1"; break;
+            case 0x0059: v = "ru"; break;
+            case 0x005A: v = "RU"; break;
+            case 0x1001: v = "Russian"; break;
+            case 0x1002: v = "Russia"; break;
+            case 0x1004: v = "1251"; break;
+            case 0x100C: v = "1"; break;
+        }
+    }
     if (!v) re5_fatal("kernel32", "GetLocaleInfoA(lcid 0x%X, tipo 0x%X) sem implementação", re5_arg(c, 0), type);
     c->eax = 0;
     if (type & LOCALE_RETURN_NUMBER) {
@@ -402,7 +466,7 @@ static const struct { const char *name; uint32_t lcid; } k_locale_names[] = {
     {"zh-TW", 0x0404}, {"zh-CN", 0x0804}, {"ru-RU", 0x0419}, {"pl-PL", 0x0415}, {"nl-NL", 0x0413},
     {"sv-SE", 0x041D}, {"da-DK", 0x0406}, {"nb-NO", 0x0414}, {"fi-FI", 0x040B}, {"cs-CZ", 0x0405},
     {"hu-HU", 0x040E}, {"tr-TR", 0x041F},
-    {"!x-sys-default-locale", LANG_ENUS},   /* LOCALE_NAME_SYSTEM_DEFAULT */
+    {"!x-sys-default-locale", LANG_ENUS},   /* overridden below for Russian */
     {"", 0x007F},                            /* LOCALE_NAME_INVARIANT */
 };
 
@@ -410,11 +474,14 @@ static void k_LocaleNameToLCID(CPU *c)
 {
     uint32_t va = re5_arg(c, 0);
     c->eax = 0;
-    if (!va) { c->eax = LANG_ENUS; return; }   /* LOCALE_NAME_USER_DEFAULT */
+    if (!va) { c->eax = selected_lcid(); return; }   /* LOCALE_NAME_USER_DEFAULT */
     char name[86];
     uint32_t n = 0;
     for (uint16_t w; n + 1 < sizeof name && (w = k32_r16(va + 2 * n)) != 0; n++) name[n] = w < 0x80 ? (char)w : '?';
     name[n] = 0;
+    if (selected_russian() && (!strcmp(name, "!x-sys-default-locale") || !strcmp(name, "ru-RU"))) {
+        c->eax = LANG_RURU; return;
+    }
     for (size_t i = 0; i < sizeof k_locale_names / sizeof k_locale_names[0]; i++) {
         const char *a = k_locale_names[i].name, *b = name;
         while (*a && (*a | 32) == (*b | 32)) a++, b++;
