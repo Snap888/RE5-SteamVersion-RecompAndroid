@@ -704,9 +704,9 @@ public final class SettingsActivity extends Activity {
         StringBuilder next = new StringBuilder();
         for (String line : old.split("\\r?\\n")) {
             if (!line.trim().toUpperCase(Locale.ROOT).startsWith("RE5_LANGUAGE=") && !line.trim().isEmpty())
-                next.append(line.trim()).append('\\n');
+                next.append(line.trim()).append('\n');
         }
-        if ("Russian".equals(language)) next.append("RE5_LANGUAGE=Russian\\n");
+        if ("Russian".equals(language)) next.append("RE5_LANGUAGE=Russian\n");
         writeEnv(envFile, next.toString());
         Toast.makeText(this, L.t("Idioma do jogo salvo. Feche e abra o jogo para aplicar."), Toast.LENGTH_LONG).show();
     }
