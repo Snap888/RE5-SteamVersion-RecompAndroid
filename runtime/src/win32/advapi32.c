@@ -126,14 +126,24 @@ static void a_RegQueryValueExA(CPU *c)
         c->eax = A32_ERROR_FILE_NOT_FOUND;
         return;
     }
-    uint32_t need = v->type == REG_SZ ? (uint32_t)strlen(v->sz) + 1 : 4;
+    const char *sz = v->sz;
+    if (v == &k_values[1]) {
+        const char *language = getenv("RE5_GAME_LANGUAGE");
+        sz = language && (!strcmp(language, "russian") || !strcmp(language, "Russian") ||
+                          !strcmp(language, "RU") || !strcmp(language, "ru")) ? "Russian" : "English";
+    } else if (v == &k_values[4]) {
+        const char *language = getenv("RE5_GAME_LANGUAGE");
+        sz = language && (!strcmp(language, "russian") || !strcmp(language, "Russian") ||
+                          !strcmp(language, "RU") || !strcmp(language, "ru")) ? "1049" : "1033";
+    }
+    uint32_t need = v->type == REG_SZ ? (uint32_t)strlen(sz) + 1 : 4;
     if (type_va) memcpy(re5_g2h(type_va), &v->type, 4);
     uint32_t have = 0;
     if (size_va) memcpy(&have, re5_g2h(size_va), 4);
     c->eax = A32_ERROR_SUCCESS;
     if (data) {
         if (!size_va || have < need) c->eax = A32_ERROR_MORE_DATA;
-        else if (v->type == REG_SZ) memcpy(re5_g2h(data), v->sz, need);
+        else if (v->type == REG_SZ) memcpy(re5_g2h(data), sz, need);
         else memcpy(re5_g2h(data), &v->dword, 4);
     }
     if (size_va) memcpy(re5_g2h(size_va), &need, 4);
