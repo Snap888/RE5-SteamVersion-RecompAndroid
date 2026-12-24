@@ -153,6 +153,15 @@ public class GameActivity extends SDLActivity {
         } catch (Throwable ignored) {}
 
         SharedPreferences prefs = getSharedPreferences("re5_settings", MODE_PRIVATE);
+        // Idioma do jogo (separado do idioma do launcher): Steamworks e registro Win32 leem esta variável.
+        String gameLanguage = "russian".equalsIgnoreCase(prefs.getString("game_language", "english"))
+                ? "russian" : "english";
+        try {
+            nativeSetenv("RE5_GAME_LANGUAGE", gameLanguage);
+            Log.i(TAG, "Idioma do jogo: " + gameLanguage);
+        } catch (Throwable e) {
+            Log.w(TAG, "Não foi possível definir o idioma do jogo", e);
+        }
         // Modo paralelo: as threads do jogo rodam em paralelo, com lock apenas no HLE.
         // Garante uso pleno dos núcleos da CPU (Cortex-A78) e alimenta a GPU com alta taxa de quadros.
         if (prefs.getBoolean("parallel_mode", true)) {
