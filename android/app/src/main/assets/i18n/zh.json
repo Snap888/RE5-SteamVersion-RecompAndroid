@@ -811,5 +811,8 @@
  "⚙ PAINEL": "⚙ 面板",
  "✋ Usando o toque": "✋ 正在使用触摸",
  "✓ SALVAR": "✓ 保存",
- "🎮 Usando o controle · toque na tela para voltar": "🎮 正在使用手柄 · 触摸屏幕切回"
+ "🎮 Usando o controle · toque na tela para voltar": "🎮 正在使用手柄 · 触摸屏幕切回",
+ "Idioma do app e do jogo": "应用和游戏语言",
+ "Idioma do jogo": "游戏语言",
+ "O idioma escolhido é aplicado ao iniciar o jogo. Os arquivos de tradução em russo precisam estar instalados.": "所选语言将在游戏启动时应用。必须安装俄语翻译文件。"
 }
