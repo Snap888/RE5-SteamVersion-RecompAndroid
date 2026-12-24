@@ -751,5 +751,8 @@
  "⚙ PAINEL": "⚙ PANEL",
  "✋ Usando o toque": "✋ Usando el toque",
  "✓ SALVAR": "✓ GUARDAR",
- "🎮 Usando o controle · toque na tela para voltar": "🎮 Usando el mando · toca la pantalla para volver"
+ "🎮 Usando o controle · toque na tela para voltar": "🎮 Usando el mando · toca la pantalla para volver",
+ "Idioma do app e do jogo": "Idioma de la aplicación y del juego",
+ "Idioma do jogo": "Idioma del juego",
+ "O idioma escolhido é aplicado ao iniciar o jogo. Os arquivos de tradução em russo precisam estar instalados.": "El idioma seleccionado se aplica al iniciar el juego. Deben estar instalados los archivos de traducción al ruso."
 }
