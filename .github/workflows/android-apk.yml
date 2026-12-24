@@ -2,7 +2,7 @@ name: Android APK
 
 on:
   push:
-    branches: [master, main]
+    branches: [master, main, russian-subtitles-from-master]
     paths:
       - 'android/**'
       - 'runtime/**'
