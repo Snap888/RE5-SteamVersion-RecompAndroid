@@ -6,6 +6,7 @@ on:
     paths:
       - 'android/**'
       - 'runtime/**'
+      - 'tests/unit/**'
       - 'generated/**'
       - 'third_party/**'
       - 'scripts/build_ffmpeg_android.sh'
@@ -16,6 +17,7 @@ on:
     paths:
       - 'android/**'
       - 'runtime/**'
+      - 'tests/unit/**'
       - 'generated/**'
       - 'third_party/**'
       - 'scripts/build_ffmpeg_android.sh'
