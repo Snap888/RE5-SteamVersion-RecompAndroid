@@ -112,7 +112,9 @@ jobs:
           python-version: '3.11'
 
       - name: Install Android SDK, NDK and CMake
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
 
       - name: Install required Android packages
         run: |
